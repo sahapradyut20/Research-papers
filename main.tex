@@ -1,0 +1,1757 @@
+%% Fuzzy colour membership maps + CNN for mineral/thin-section classification
+%% Inderscience single-column format (official singlecol-new.cls, see inderscience/)
+%% Structure follows Dutta, Saha & Saha (2025), Int. J. Biomedical Eng. Technol.
+%% 48(3), 287-312. DRAFT: experiments still running. Every unavailable number
+%% is marked [RESULTS PENDING]; no result value is estimated or invented.
+\documentclass{singlecol-new}
+
+\usepackage{natbib}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\emergencystretch=3em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\def\newblock{\hskip .11em plus .33em minus .07em}
+\makeatletter
+\def\theequation{\arabic{equation}}
+\makeatother
+\newcommand{\pending}{\textbf{[RESULTS PENDING]}}
+\newcommand{\placeholderbox}[1]{%
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{0.6em}
+  \textbf{[FIGURE PENDING]}\\[0.4em] #1\vspace{0.6em}}}}
+\newcommand{\procedurebox}[2]{%
+  \begin{center}\fbox{\parbox{0.94\textwidth}{\footnotesize\textbf{#1}\\[0.4em]#2}}\end{center}}
+
+\begin{document}
+\setcounter{page}{1}
+\LRH{P. Saha}
+\RRH{Fuzzy Colour Membership Maps for Mineral Classification}
+\VOL{x}
+\ISSUE{x}
+\PUBYEAR{20XX}
+\JOURNALNAME{\TEN{\it [Journal to be confirmed], Vol. \theVOL, No. \theISSUE}\hfill \thepage}
+\BottomCatch
+\CLline
+
+\title{Fuzzy Colour Membership Maps as CNN Inputs for Mineral and
+Thin-Section Image Classification: A Cluster-Level Kernel SHAP Study of
+Colour-Prototype Attribution}
+
+\authorA{Pradyut Saha*}
+\affA{{[Affiliation to be confirmed]}\\
+{[Department, Institution, City, Country]}\\
+{E-mail: [corresponding author e-mail to be confirmed]}\\
+{*Corresponding author}}
+
+\begin{abstract}
+Automated mineral and thin-section classification usually feeds raw RGB
+images to large pretrained convolutional neural networks (CNNs), which can
+perform well within one collection but give the petrographer no vocabulary
+for why a prediction was made. This paper studies a structured soft
+representation between image and network: per-pixel fuzzy memberships over
+colour prototypes learned, from training pixels only, in encoded CIELAB
+coordinates. Five fuzzy clustering mechanisms---fuzzy $c$-means, kernel,
+possibilistic-fuzzy, fuzzy local information and Gustafson--Kessel
+variants---are compared, with the number of clusters
+$K\in\{10,20,30\}$ compared first, and each image becomes a $K$-channel
+membership map input to a four-block CNN trained from scratch. The pipeline
+is run separately on the VyasAI Thin\_Section\_Dataset (19 classes) and
+\texttt{scidb\_data} (8 mineral classes). Headline test accuracy and
+macro-F1 are \pending{} for the thin-section dataset and \pending{} for
+\texttt{scidb\_data}; no quantitative claim is made until the experiments
+and the validation-selected confirmatory rerun of
+Section~\ref{sec:protocol} are complete. Cluster-level Kernel SHAP
+attribution, for at least three test images of every class, will test
+whether predictions are systematically influenced by identifiable colour
+prototypes, conditional on the checks of Section~\ref{sec:shap-method}.
+\end{abstract}
+
+\KEYWORD{fuzzy clustering; membership maps; CIELAB; convolutional neural
+network; mineral classification; thin-section images; Kernel SHAP}
+
+\REF{to this paper should be made as follows: Saha, P. (20XX) `Fuzzy colour
+membership maps as CNN inputs for mineral and thin-section image
+classification: a cluster-level Kernel SHAP study of colour-prototype
+attribution', \textit{[Journal name to be confirmed]}, Vol. x, No. x,
+pp.xxx--xxx.}
+
+\begin{bio}
+Pradyut Saha [biographical note to be supplied].
+\end{bio}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+The objective of the proposed work is to examine whether a fuzzy colour
+representation can support mineral and thin-section classification while
+also giving the petrographer a vocabulary for interpreting predictions.
+Petrographic thin-section analysis is a core task in geology, and its
+automation has followed the general trajectory of computer vision:
+handcrafted features with shallow classifiers first, then transfer learning
+and end-to-end convolutional networks, and most recently large public
+benchmarks. The dominant deep-learning recipe feeds raw RGB images, or
+paired plane- and cross-polarized images, to a large pretrained network.
+Within a single collection this can work very well. Two weaknesses,
+however, are documented in the literature itself. First, within-collection
+accuracy is a weak predictor of performance under acquisition shift:
+\citet{piresdelima2020petrographic} reported error below 5\% within the
+source dataset but only moderate performance, error below 40\%, on thin
+sections from different formations and laboratories, and
+\citet{back2024rocks} showed that a lighting change of under 5\% in one
+channel can raise misclassification of some mineral species from roughly
+6\% to between 25\% and 43\%. Second, a correct prediction may be made for
+the wrong reason: \citet{zheng2024explainable} found that standard deep
+models for thin-section rock classification exceeded 0.94 accuracy while
+gradient-based localisation revealed reliance on irrelevant features such
+as cracks, cements and scale bars. For a petrographer, an accuracy figure
+alone therefore answers neither the robustness question nor the
+interpretation question: \textit{which} mineral colours, interference tints
+or textures drove the identification?
+
+Handcrafted colour and texture features answer the second question but are
+limited in expressive power. This paper explores a middle position. A
+structured, named, soft representation is inserted between the image and
+the network: per-pixel fuzzy memberships over colour prototypes in encoded
+CIELAB coordinates. Each pixel is represented not by its raw RGB
+triple, nor by a hard assignment to a single colour class, but by a vector
+of memberships in $K$ learned colour clusters. The resulting $K$-channel membership map is the input to a four-block CNN
+trained from scratch (Section~\ref{sec:cnn}; exact parameter count \pending{} once
+$K$ and base width are selected). Three properties motivate the design.
+First, fuzzy memberships represent gradual colour transitions---grain
+boundaries, interference colours, section-thickness variation---as
+mixtures instead of forced hard assignments. Whether retaining this graded
+assignment information helps relative to hard quantization is untested: no
+hard-assignment baseline has yet been run (Section~\ref{sec:baselines}). Second,
+clustering in encoded CIELAB coordinates gives prototypes that can be
+displayed as colour swatches and discussed by name. The encoding caveat is
+stated once in Section~\ref{sec:preproc}. Third, because the
+input channels are named colour clusters, attribution methods can be
+applied at cluster level, so an explanation is a statement about colours
+rather than about anonymous pixels.
+
+The study is organised around three linked research questions, asked
+separately on two independent datasets, a 19-class thin-section collection
+and an 8-class mineral collection, each evaluated on its own splits with
+no cross-dataset final testing.
+
+\begin{itemize}
+\item \textbf{RQ1.} Do per-pixel fuzzy membership maps in encoded CIELAB
+coordinates, used as CNN input channels, support accurate mineral and
+thin-section classification, and how does performance depend on the number
+of clusters $K\in\{10,20,30\}$?
+\item \textbf{RQ2.} Which fuzzy mechanism, among FCM, KFCM, PFCM, FLICM
+and GK-FCM, produces the most useful membership representation, judged
+jointly by cluster validity indices, membership-map quality and downstream
+classification rather than by any one criterion alone?
+\item \textbf{RQ3.} Can cluster-level Kernel SHAP, computed for at least
+three test images of every class, identify which colour clusters
+systematically influence each class prediction, with statistical
+comparison of within-class and between-class attribution patterns?
+\end{itemize}
+
+The intended contributions, each conditional on the experimental evidence,
+are: (i) evidence on whether fuzzy LAB membership maps are an effective
+CNN input representation for mineral/thin-section classification and how
+$K$ affects it; (ii) a comparison of five fuzzy mechanisms as
+representation builders under the same CNN architecture and training settings (with the mechanism-level confounds stated in Section~\ref{sec:fuzzy}); and (iii) a
+cluster-level Kernel SHAP analysis identifying which colour prototypes
+drive each class prediction, with additivity and stability checks.
+\pending{} Which contributions the data support, and at what effect sizes,
+is to be stated here after the results are final. The pre-registered
+conditions under which each contribution must be withdrawn or weakened are
+fixed in Table~\ref{tab:falsify} (Section~\ref{sec:stats}) and are not repeated here.
+
+Moreover, two scope decisions should be noted at the outset. The experiments reported
+here follow a \textit{scaled} protocol relative to the original notebooks,
+with fewer repeat runs and smaller training crops because of CPU-only
+compute; Section~\ref{sec:protocol} lists the deviations and the per-dataset provenance of
+each stage, and no scaled run is presented as the exact original. In addition, the representation uses single-image
+colour and texture only; it does not exploit polarization pairing
+(plane-polarized/cross-polarized), which several prior studies use, and no
+cross-laboratory generalisation claim is made.
+
+
+Robustness under acquisition shift motivates the problem but is
+\textit{not} tested here (no cross-laboratory or perturbation evaluation;
+Section~\ref{sec:discussion}, limitation 5). The claim pursued is about
+representation and attribution within each collection, not robustness.
+
+The remaining paper is arranged as follows. Section~\ref{sec:lit} reviews the
+literature, tabulates a survey of prior work, and states the gap.
+Section~\ref{sec:method} presents the methodology: pre-processing, fuzzy membership-map
+extraction, classification using a CNN, and cluster-level Kernel SHAP
+explainability. Section~\ref{sec:experiments} reports the experimental results, covering the
+dataset description, protocol and evaluation criteria, the proposed
+model's results, and results based on that analysis, with the number of
+clusters and the mechanism examined before final performance. Section~\ref{sec:discussion} gives the discussion and
+analysis, including limitations, and Section~\ref{sec:conclusions} presents conclusions and
+future work, followed by declarations and acknowledgements.
+
+
+\FloatBarrier
+\section{Literature review}
+\label{sec:lit}
+
+This section reviews automated mineral and thin-section classification,
+fuzzy clustering and its variants, colour representation for microscopy,
+deep networks on transformed representations, and explainability from
+pixels to colour clusters. Table~\ref{tab:survey} summarises the closest
+prior work in contributions and limitations form, and the section ends
+with the gap addressed by this project.
+
+
+\begin{table}[htbp]
+\centering
+\caption{Literature survey: closest prior work, with contributions and
+limitations relative to the present study.}
+\label{tab:survey}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Contributions & Limitations \\
+\midrule
+\citet{piresdelima2020petrographic} fine-tuned pretrained CNNs for
+petrographic microfacies; error below 5\% within the source dataset. &
+Error rose to below 40\% only on thin sections from other formations and
+laboratories; raw-pixel input, no colour-prototype vocabulary. \\
+\citet{aligholi2015automated} encoded pleochroism, interference colour
+and birefringence in CIELAB with LBP texture; 95--99\% on four minerals. &
+Handcrafted features, four classes, single collection; memberships not
+used as a learned representation. \\
+\citet{maitre2019mineral} used superpixel features spanning RGB, HSV and
+CIELAB for mineral grain recognition, ahead of their CNN baseline. &
+Superpixel descriptors, not per-pixel fuzzy memberships; no mechanism or
+$K$ comparison. \\
+\citet{chow2022automatic} compared 33 feature schemes over 68 gemstone
+categories; best was an RGB histogram with texture. &
+Counter-evidence to LAB superiority; classical features, no deep
+classifier on membership maps. \\
+\citet{hou2020learning} learned colour-index maps plus palette end-to-end;
+even two-colour quantization retained much CIFAR-10 signal. &
+Hard quantization discards graded assignment; natural images, no fuzzy
+mechanisms or attribution. \\
+\citet{gros2021softseg} showed soft (non-binary) labels improve
+segmentation Dice on three MRI datasets. &
+Soft targets, not soft inputs; medical segmentation, no colour
+prototypes. \\
+\citet{marzouk2024combining} combined fuzzy bag-of-visual-words features
+with a CNN. & Fuzzy assignment of local descriptors to a vocabulary, not
+per-pixel colour membership channels. \\
+\citet{dutta2025fusion} built a fuzzy local binary pattern (FLBP) texture
+representation, trained a CNN on it for COVID-19 chest X-ray detection
+(97.17\%, 96.82\% and 97.20\% accuracy on three datasets), and interpreted
+predictions with layer-wise relevance propagation. & Fuzzy texture
+descriptor rather than learned colour-prototype memberships; single fuzzy
+construction, no mechanism/$K$ comparison; spatial relevance maps rather
+than cluster-level attribution; medical domain. \\
+\citet{zheng2024explainable} showed thin-section models above 0.94
+accuracy relied on cracks, cements and scale bars under Grad-CAM. &
+Spatial attribution only; identifies the wrong-reason failure but offers
+no colour-level vocabulary. \\
+\citet{back2024rocks} showed a lighting change under 5\% in one channel
+raised some mineral misclassification from about 6\% to 25--43\%. &
+Acquisition sensitivity bounds every colour-based claim, including the
+present one, which does not test perturbation robustness. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Automated classification of minerals and rocks in thin-section
+images}
+\label{sec:lit-classification}
+
+Table~\ref{tab:survey} gives the closest prior work; this and the following
+subsections add only the context the table cannot carry. Early studies
+showed that handcrafted statistics carry substantial petrographic signal:
+\citet{marmo2005textural} classified Dunham textures from 23 features over
+more than 1,000 carbonate thin sections at about 93\% accuracy, and
+\citet{rubo2019digital} combined discrete convolutional filters with neural
+networks and random forests, validating mineral-phase estimates against
+chemical microanalysis. Transfer learning then changed the accuracy regime:
+\citet{zhang2019intelligent} reached about 90\% on four minerals from
+Inception-v3 features of orthogonal-polarization images, while
+\citet{piresdelima2020petrographic} (Table~\ref{tab:survey}) exposed the
+cross-laboratory degradation that bounds within-collection claims.
+
+Two themes qualify any single-image colour method. First, polarization
+fusion: paired plane- and cross-polarized views outperform single views in
+the arXiv preprint of \citet{su2020rock} (not peer-reviewed), in
+\citet{basso2025petrographic}, where F1 fell sharply as classes grew from 5
+to 23, and in the LITHOS benchmark of \citet{chacon2025towards}. The present
+study uses single images only, so it forgoes that information by design.
+Second, scale and granularity: \citet{saxena2021application} found
+segmentation quality strongly tied to labelled data per class, and
+\citet{kim2025automated} found thin-section images slightly harder than
+X-ray computed tomography or photographic images across 13 minerals, all
+above 95\%. Public benchmarks are now large---LITHOS
+\citep{chacon2025towards} provides 211,604 polarized-light patches and
+DeepCarbonate \citep{li2026dataset} a cleaned 22-category benchmark---so
+the two modest collections used here motivate injecting domain structure
+rather than relying on the network to learn everything from raw pixels.
+
+\FloatBarrier
+\subsection{Fuzzy clustering and its variants}
+\label{sec:lit-fuzzy}
+
+Fuzzy clustering originates with \citet{dunn1973fuzzy} and Bezdek's
+monograph \citep{bezdek1981pattern}. In fuzzy $c$-means (FCM) each point
+holds a membership in every cluster, memberships sum to one, and prototypes
+and memberships are alternately optimised; a pixel between two prototypes
+is thus a mixture, matching gradual mineral colour transitions. The five
+mechanisms compared here each relax a different FCM assumption, as
+summarised for the closest work in Table~\ref{tab:survey}:
+\citet{gustafson1978fuzzy} allow ellipsoidal clusters through
+cluster-specific Mahalanobis norms (GK-FCM); kernel FCM
+\citep{zhang2003clustering,chen2004robust} replaces Euclidean distance with
+a kernel-induced metric while prototypes remain in the original space;
+possibilistic clustering \citep{krishnapuram1993possibilistic} drops the
+sum-to-one constraint so atypical points belong strongly nowhere, and PFCM
+\citep{pal2005possibilistic} hybridises possibilistic and fuzzy memberships
+to avoid coincident prototypes; FLICM \citep{krinidis2010robust} injects
+local spatial information for noise insensitivity with detail preservation.
+
+Comparing mechanisms and choosing $K$ requires validity indices, notably the
+partition coefficient \citep{bezdek1974cluster} and the Xie--Beni index
+\citep{xie1991validity}, used here alongside downstream performance because
+an internally valid partition need not be the most discriminative input.
+Notably, this literature almost never evaluates memberships as inputs to a
+downstream deep classifier for mineral images; clustering quality, usually
+for segmentation, is the endpoint. That separation from the classification
+literature is part of the gap addressed here.
+
+\FloatBarrier
+\subsection{Colour representation for microscopy images}
+\label{sec:lit-colour}
+
+Because clustering operates on pixel colours, the space in which distances
+are computed matters as much as the mechanism. CIELAB is the standard
+candidate: Euclidean distances in true CIELAB coordinates approximately
+correspond to perceptual colour differences, and lightness is separated
+from chromaticity. \citet{kather2015new} used LAB for this perceptual
+uniformity in histology; \citet{bueno2008colour} found CIEDE2000 distances
+in LAB reproduced original colour better and gave higher specificity for
+region detection in microscopic images, at higher cost and with lower
+true-positive rates than RGB in the regions examined; and
+\citet{cheng2020reproducible} showed default sRGB cannot represent all
+colours in stained slides, a reminder that stored RGB is already a lossy,
+device-oriented encoding.
+
+For minerals, \citet{aligholi2015automated} and \citet{maitre2019mineral}
+(Table~\ref{tab:survey}) give LAB direct precedent, but the evidence is not
+one-sided: \citet{chow2022automatic} found an RGB histogram with texture
+best over 68 gemstone categories, so perceptual uniformity does not
+guarantee classification superiority. Acquisition variability is arguably
+the larger effect: \citet{vicory2015appearance} showed stain, fading and
+equipment differences require explicit appearance normalization in
+histology, and \citet{back2024rocks} demonstrated the corresponding
+lighting sensitivity in mineral microscopy. Colour-space choice therefore
+cannot substitute for acquisition discipline. In the present project,
+encoded LAB is adopted so prototypes can be displayed as swatches and named
+in the explanations of Section~\ref{sec:shap-method}; the encoding itself, and why its
+distances are not perceptual $\Delta E$, is stated once in Section~\ref{sec:preproc}.
+Whether encoded-LAB clustering outperforms RGB clustering here is an open
+empirical question requiring the ablation of Section~\ref{sec:baselines}, not yet run.
+
+\FloatBarrier
+\subsection{Deep networks on transformed representations}
+\label{sec:lit-transformed}
+
+Feeding a CNN something other than raw pixels is well established, though
+the transformations differ from the one used here. Colour quantization is
+the closest cousin: \citet{hou2020learning} learned a colour-index map plus
+palette end-to-end and retained much CIFAR-10 signal even with two colours,
+but hard quantization discards the graded assignment fuzzy memberships
+retain. Superpixel methods take a spatial route: \citet{jampani2018superpixel}
+made superpixel generation differentiable inside a network, and
+\citet{zohourian2018superpixel} fed superpixel descriptors into a CNN.
+Soft targets are a further precedent: \citet{gros2021softseg} improved MRI
+segmentation Dice with soft rather than binary labels, representing
+partial-volume uncertainty instead of suppressing it.
+
+Clustering has also been combined with deep learning in the opposite
+direction, with clusters derived from network features rather than supplied
+as inputs: DeepCluster \citep{caron2018deep} alternates $k$-means over CNN
+features with pseudo-label training, while hybrid CNN/bag-of-words
+\citep{kulkarni2015hybrid}, NetVLAD \citep{arandjelovic2016netvlad} and
+fuzzy bag-of-visual-words with a CNN \citep{marzouk2024combining} summarise
+an image by assignment of local descriptors to a learned vocabulary; fuzzy
+pooling \citep{diamantis2021fuzzypooling} instead fuzzifies feature-map
+neighbourhoods inside the network.
+
+The closest methodological precedent is \citet{dutta2025fusion}
+(Table~\ref{tab:survey}), who placed a fuzzy representation---fuzzy local
+binary pattern (FLBP) texture features---before a CNN and interpreted the
+result post hoc. The present study follows that pattern but changes every
+component: the fuzzy object is a per-pixel membership map over learned
+colour prototypes rather than a texture descriptor, five fuzzy mechanisms
+and $K$ are experimental variables rather than a single construction, and
+attribution is at cluster level (Section~\ref{sec:lit-explain}) rather than spatial. What the
+lines above jointly show is that structured, soft or quantized intermediate
+representations can help when data are limited. What they do not provide is
+a systematic study of per-pixel fuzzy colour membership maps, from named
+mechanisms in encoded LAB coordinates, as CNN input channels for mineral or
+thin-section classification. Hence the present design: the membership map
+is fixed before CNN training, each channel is a displayable colour
+prototype, and mechanisms from FCM to FLICM and GK-FCM are compared under
+the same CNN architecture and training settings.
+
+\FloatBarrier
+\subsection{Explainability: from pixels to colour clusters}
+\label{sec:lit-explain}
+
+Post-hoc explanation is dominated by spatial attribution: LIME
+\citep{ribeiro2016lime} fits a local surrogate, and Grad-CAM
+\citep{selvaraju2017gradcam} localises the regions supporting a class. Both
+answer \textit{where} the model looked; the petrographer's question is
+usually \textit{what} it responded to---which mineral colours, interference
+tints or textures. \citet{zheng2024explainable} (Table~\ref{tab:survey})
+showed this is a correctness issue in this domain, not a cosmetic one:
+models above 0.94 accuracy relied on cracks, cements and scale bars.
+\citet{dutta2025fusion} likewise interpreted their fuzzy-representation CNN
+spatially, with layer-wise relevance propagation (LRP) heatmaps over the
+chest X-ray. Spatial relevance, whether Grad-CAM or LRP, cannot state which
+colour prototypes drove a prediction; that is the specific limitation the
+cluster-level attribution here is designed to address, by making the
+attributed units named colours rather than image regions.
+
+Concept-level methods move attribution to named units: TCAV
+\citep{kim2018tcav} quantifies sensitivity to a user-defined concept, and
+ACE \citep{ghorbani2019ace} discovers visual concepts by aggregating image
+segments. The present project obtains concept-like units by construction:
+each input channel is one colour cluster's membership map, so attribution
+over channels is attribution over colours. The engine is Kernel SHAP
+\citep{lundberg2017unified} with clusters as players; each value states how
+much a cluster's presence moves predicted-class probability, and averaging
+over images per class gives a class-by-cluster profile comparable within
+and between classes. The standard critiques apply with full force:
+\citet{adebayo2018sanity} showed some saliency methods are insensitive to
+model and data randomization; \citet{alvarezmelis2018robust} demanded
+explicitness, faithfulness and stability; \citet{lipton2018mythos} warned
+that interpretability conflates distinct objectives; and
+\citet{rudin2019stop} argued post-hoc explanations can misrepresent the
+model. A membership-map CNN does not become transparent merely by using
+SHAP. The exact masking operation, its renormalisation and off-manifold
+background, and the faithfulness checks required before any interpretability
+claim are stated once in Section~\ref{sec:shap-method} and not repeated here.
+
+\FloatBarrier
+\subsection{Gap addressed by this project}
+\label{sec:gap}
+
+The literatures above suggest a specific combination that, to the
+authors' knowledge, remains unexamined; this is an absence-of-awareness
+statement, not the result of a systematic search with stated databases,
+terms and date, and a single prior fuzzy-membership-as-CNN-input study in
+geoscience or microscopy would falsify it. Thin-section and mineral
+classification research has largely fed raw RGB or polarization-paired
+images to increasingly large networks
+\citep{piresdelima2020petrographic,basso2025petrographic,chacon2025towards},
+with handcrafted colour and texture features as the main alternative
+\citep{aligholi2015automated,maitre2019mineral}. Fuzzy clustering research
+has refined membership estimation for segmentation endpoints
+\citep{pal2005possibilistic,krinidis2010robust} without asking whether the
+memberships themselves are a good classification representation.
+Transformed-input research has validated quantization, superpixels and
+soft assignments in other domains
+\citep{hou2020learning,jampani2018superpixel,gros2021softseg}, and
+\citet{dutta2025fusion} have shown that a fuzzy texture representation
+plus CNN plus post-hoc relevance mapping is a workable pattern in medical
+imaging, but fuzzy colour membership channels for petrography, with the
+clustering mechanism and $K$ as variables and cluster-level SHAP
+attribution, appear untested. Explainability research in geoscience has
+exposed right-answer-wrong-reason behaviour with spatial maps
+\citep{zheng2024explainable}, while concept-level attribution
+\citep{kim2018tcav,ghorbani2019ace} has not been grounded in colour
+prototypes that a petrographer can inspect directly. The three research
+questions of Section~\ref{sec:intro} target exactly this combination, on two independent
+datasets evaluated separately. Table~\ref{tab:survey} summarises the
+closest prior work in contributions/limitations form.
+
+
+\FloatBarrier
+\section{Methodology}
+\label{sec:method}
+
+The proposed method inserts a fuzzy colour-membership representation
+between the image and a CNN, and explains predictions at the level of
+colour clusters. Figure~\ref{fig:overview} pictorially depicts the
+schematic workflow: an RGB image is resized to $224\times224$ and converted
+to encoded CIELAB coordinates (Section~\ref{sec:preproc}); a fuzzy clustering mechanism,
+fitted on pixels sampled from training images only, defines $K$ colour
+prototypes; the image becomes a $K$-channel membership map, the input to a
+four-block CNN trained from scratch on random crops; and cluster-level
+Kernel SHAP attributes predicted-class probability to the $K$ clusters.
+The pipeline is run independently on each dataset; prototypes,
+hyperparameters and models are never shared across datasets.
+
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Pipeline overview: RGB image $\rightarrow$ resize
+$224\times224$ $\rightarrow$ CIELAB $\rightarrow$ fuzzy clustering
+(FCM/KFCM/PFCM/FLICM/GK-FCM, $K$ prototypes from training pixels only)
+$\rightarrow$ $K$-channel membership map $\rightarrow$ CNN
+$\rightarrow$ class prediction; cluster-level Kernel SHAP over the $K$
+channels. To be replaced by the pipeline diagram.}
+\caption{Overview of the proposed representation and classifier. The
+membership map is fixed before CNN training, and each channel corresponds
+to a displayable LAB colour prototype.}
+\label{fig:overview}
+\end{figure}
+
+Let $\mathbf{x}_i\in\mathbb{R}^3$, $i=1,\dots,N$, denote encoded LAB pixel colours
+in the training pixel sample, $\mathbf{c}_k\in\mathbb{R}^3$,
+$k=1,\dots,K$, the cluster prototypes, $u_{ik}\in[0,1]$ the membership of
+pixel $i$ in cluster $k$, and $m>1$ the fuzziness exponent, fixed at
+$m=2.0$ throughout. Memberships satisfy $\sum_{k=1}^{K}u_{ik}=1$ for every
+pixel in all mechanisms as implemented here (for PFCM this holds for the
+fuzzy memberships used to build the maps; typicalities enter only the
+prototype update, Section~\ref{sec:fuzzy}). Clustering is fitted by alternating
+optimisation until the prototype shift
+$\lVert\mathbf{C}^{(t+1)}-\mathbf{C}^{(t)}\rVert$ falls below a tolerance of
+$10^{-4}$ or a maximum iteration count is reached. Initial prototypes are
+observed pixel colours drawn from the training sample; in the scaled
+implementation they are constrained to have distinct encoded LAB values,
+which avoids identical centres arising from repeated background pixels
+that FCM symmetry could never split. Initial centres are \textit{not}
+shared across mechanisms: KFCM consumes random draws for its kernel width
+before initialisation, and FLICM initialises from a different (image)
+pool, so mechanism comparisons confound mechanism with initialisation to
+a degree that only a shared-initialisation rerun can remove
+(Section~\ref{sec:mechanism}). All random draws use seed 42 unless a run seed is
+stated; in particular Stages 1--3 each use the single seed 42, so their
+rankings carry no seed-noise estimate (Section~\ref{sec:protocol}). Membership updates are
+computed in inverse-distance form with a numerical guard
+$d^{2}+10^{-10}$ added to every squared distance, which also defines the
+behaviour when a pixel coincides with a prototype.
+
+
+\FloatBarrier
+\subsection{Pre-processing of mineral and thin-section images}
+\label{sec:preproc}
+
+Pre-processing of the images involves resizing, colour-space conversion
+and training-pixel sampling, as described below. No colour normalisation
+is applied at this stage.
+
+Each image is loaded, forced to three-channel RGB, resized to
+$224\times224$ with area interpolation (\texttt{INTER\_AREA}, applied
+even when upscaling, and forcing square aspect ratio regardless of the
+original image dimensions, which are \pending{} to be stated from the
+data manifest), and converted from RGB to LAB with OpenCV
+\citep{bradski2000opencv} \texttt{COLOR\_RGB2LAB} in 8-bit encoding.
+This encoding is not true CIELAB: lightness is scaled to 0--255 rather
+than $L^{*}\in[0,100]$, and $a^{*},b^{*}$ are offset by $+128$. Euclidean
+distances computed by every clustering mechanism below are therefore
+distances in encoded coordinates, in which lightness differences are
+weighted by a factor of about $255/100=2.55$ relative to chromatic
+differences; they do not approximate perceptual $\Delta E$, and no
+perceptual-distance claim is made for them. Encoded prototype values
+reported in Section~\ref{sec:shap-results} must be converted before geological
+interpretation ($L^{*}=100L_{\mathrm{enc}}/255$,
+$a^{*}=a_{\mathrm{enc}}-128$, $b^{*}=b_{\mathrm{enc}}-128$), and both
+forms will be tabulated. Whether to rerun clustering in true
+floating-point LAB is an open project decision recorded in Section~\ref{sec:discussion};
+until then the $L$-weighting is a stated property of the representation,
+not a perceptual justification. Failed image loads in the scaled data
+preparation are currently zero-filled (producing black images carrying
+real labels); the per-split failed-image count is \pending{} and must be
+zero, or such images excluded, before results are quoted. No stain/colour
+normalisation, white balancing or histogram equalisation is applied; this
+is a deliberate simplification whose risk is discussed in Section~\ref{sec:discussion},
+given the acquisition-sensitivity evidence of \citet{back2024rocks}. For
+clustering, a pixel sample is drawn from training images only (2000 pixels
+per image in the thin-section notebook; 500 per image in the scaled
+protocol, Section~\ref{sec:protocol}). Validation and test pixels never influence the
+prototypes. The sample is equal per \textit{image}, not per class, and no
+background masking is applied, so prototype learning is dominated by
+majority classes and by background/mounting-medium colours; rare-class
+diagnostic colours may receive no prototype, and several of the $K$
+prototypes may be background variants. Balanced class weights in the CNN
+loss do not correct this representation-level imbalance. Per-class
+prototype coverage/usage and background-prototype identification are
+therefore required outputs of Section~\ref{sec:representation} and Section~\ref{sec:shap-results}
+(\pending{}), and a class-balanced pixel-sampling sensitivity run is
+listed as required future/project work in Section~\ref{sec:discussion}.
+
+
+\FloatBarrier
+\subsection{Fuzzy colour membership extraction}
+\label{sec:fuzzy}
+
+In the proposed work, fuzzy memberships over learned colour prototypes
+are extracted from the pre-processed images and are employed as the input
+representation of the classifier. The extraction is described mechanism
+by mechanism, followed by the membership-map construction procedure.
+
+Five fuzzy mechanisms are compared as representation builders. They share
+the notation of Section~\ref{sec:method} and differ in the distance, membership or
+prototype update; the confounds that prevent this from being a perfectly
+controlled comparison (different fitting data and iteration budgets for
+FLICM, different initial centres for KFCM and FLICM, refitting of Stage~2
+FCM on the shared 150,000-pixel subset so that it is not the Stage~1 FCM
+that selected $K$, and first-layer parameter count varying with $K$) are
+stated with each mechanism and revisited in Section~\ref{sec:mechanism}.
+
+\FloatBarrier
+\subsubsection{Fuzzy \textit{c}-means (FCM)}
+
+FCM \citep{dunn1973fuzzy,bezdek1981pattern} minimises
+\begin{equation}
+J_{\mathrm{FCM}}(\mathbf{U},\mathbf{C})
+=\sum_{i=1}^{N}\sum_{k=1}^{K} u_{ik}^{m}\,
+\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2,
+\qquad \sum_{k=1}^{K}u_{ik}=1,\ u_{ik}\ge 0.
+\label{eq:fcm-objective}
+\end{equation}
+Alternating minimisation gives the membership and prototype updates
+\begin{equation}
+u_{ik}=\left[\sum_{j=1}^{K}
+\left(\frac{\lVert\mathbf{x}_i-\mathbf{c}_k\rVert}
+{\lVert\mathbf{x}_i-\mathbf{c}_j\rVert}\right)^{\!2/(m-1)}\right]^{-1},
+\qquad
+\mathbf{c}_k=\frac{\sum_{i=1}^{N}u_{ik}^{m}\mathbf{x}_i}
+{\sum_{i=1}^{N}u_{ik}^{m}}.
+\label{eq:fcm-updates}
+\end{equation}
+FCM assumes spherical clusters of comparable extent in LAB space; it is
+the baseline mechanism and the one used for the $K$ comparison.
+
+\FloatBarrier
+\subsubsection{Kernel fuzzy \textit{c}-means (KFCM)}
+
+KFCM \citep{zhang2003clustering,chen2004robust} replaces the Euclidean
+distance by a kernel-induced distance. With a radial basis function kernel
+$\kappa(\mathbf{x},\mathbf{c})=\exp(-\lVert\mathbf{x}-\mathbf{c}\rVert^2/
+\sigma^2)$, the squared distance in feature space is proportional to
+$1-\kappa(\mathbf{x}_i,\mathbf{c}_k)$, and the objective becomes
+\begin{equation}
+J_{\mathrm{KFCM}}=\sum_{i=1}^{N}\sum_{k=1}^{K}u_{ik}^{m}\,
+\bigl(1-\kappa(\mathbf{x}_i,\mathbf{c}_k)\bigr).
+\label{eq:kfcm-objective}
+\end{equation}
+Memberships follow Eq.~(\ref{eq:fcm-updates}) with
+$d_{ik}^2=1-\kappa(\mathbf{x}_i,\mathbf{c}_k)$ in place of the Euclidean
+squared distance, and prototypes, which remain in the original LAB space,
+are updated as
+\begin{equation}
+\mathbf{c}_k=
+\frac{\sum_{i=1}^{N}u_{ik}^{m}\kappa(\mathbf{x}_i,\mathbf{c}_k)\mathbf{x}_i}
+{\sum_{i=1}^{N}u_{ik}^{m}\kappa(\mathbf{x}_i,\mathbf{c}_k)}.
+\label{eq:kfcm-centre}
+\end{equation}
+The kernel width $\sigma^2$ is set from the data as the median squared
+distance over 20,000 randomly drawn pixel pairs from the fitting sample,
+so no width is tuned by hand; these draws precede initialisation, so
+KFCM's initial centres differ from FCM/PFCM/GK-FCM even at the same seed.
+The feature-space squared distance is $2(1-\kappa)$; the objective in
+Eq.~(\ref{eq:kfcm-objective}) omits the factor 2, i.e.\ it is proportional
+to, not equal to, the kernel-induced objective, which does not affect the
+updates. The kernel metric allows non-spherical
+colour structure to influence memberships while prototypes stay
+displayable as encoded LAB colours.
+
+\FloatBarrier
+\subsubsection{Possibilistic-fuzzy \textit{c}-means (PFCM)}
+
+PFCM \citep{pal2005possibilistic} combines fuzzy memberships $u_{ik}$ with
+possibilistic typicalities $t_{ik}\in[0,1]$, following the possibilistic
+idea of \citet{krishnapuram1993possibilistic} that an atypical point may
+belong strongly to no cluster. The objective is
+\begin{equation}
+J_{\mathrm{PFCM}}=\sum_{i=1}^{N}\sum_{k=1}^{K}
+\bigl(a\,u_{ik}^{m}+b\,t_{ik}^{\eta}\bigr)
+\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2
++\sum_{k=1}^{K}\gamma_k\sum_{i=1}^{N}\bigl(1-t_{ik}\bigr)^{\eta},
+\label{eq:pfcm-objective}
+\end{equation}
+with $a=b=1$ and $\eta=2$ in this study. The fuzzy memberships are the
+standard FCM memberships of Eq.~(\ref{eq:fcm-updates}); the typicalities
+are
+\begin{equation}
+t_{ik}=\left[1+\left(\frac{b\,\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2}
+{\gamma_k}\right)^{\!1/(\eta-1)}\right]^{-1},
+\qquad
+\gamma_k=\frac{\sum_{i=1}^{N}u_{ik}^{m}
+\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2}{\sum_{i=1}^{N}u_{ik}^{m}},
+\label{eq:pfcm-typicality}
+\end{equation}
+where the per-cluster scale $\gamma_k$ is computed once, after a
+10-iteration FCM warm-up, and then held fixed for the remaining
+iterations; Eq.~(\ref{eq:pfcm-typicality}) is not recomputed at each
+iteration in the implementation. (The symbol $\gamma_k$ here is unrelated
+to the GK-FCM shrinkage factor $\gamma_{\mathrm{GK}}$ below.) Prototypes are updated with combined weights,
+\begin{equation}
+\mathbf{c}_k=
+\frac{\sum_{i=1}^{N}\bigl(a\,u_{ik}^{m}+b\,t_{ik}^{\eta}\bigr)\mathbf{x}_i}
+{\sum_{i=1}^{N}\bigl(a\,u_{ik}^{m}+b\,t_{ik}^{\eta}\bigr)}.
+\label{eq:pfcm-centre}
+\end{equation}
+Outlying colours therefore exert less pull on prototypes than under FCM,
+while the membership maps fed to the CNN remain the sum-to-one fuzzy
+memberships, keeping the input representation comparable across mechanisms.
+
+\FloatBarrier
+\subsubsection{Fuzzy local information \textit{c}-means (FLICM)}
+
+FLICM \citep{krinidis2010robust} adds a fuzzy local similarity factor
+$G_{ik}$ that penalises memberships inconsistent with the spatial
+neighbourhood:
+\begin{equation}
+\begin{aligned}
+J_{\mathrm{FLICM}}&=\sum_{i=1}^{N}\sum_{k=1}^{K}
+\Bigl(u_{ik}^{m}\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2+G_{ik}\Bigr),\\
+G_{ik}&=\sum_{j\in\mathcal{N}_i}\frac{1}{d_{ij}+1}
+\bigl(1-u_{jk}\bigr)^{m}\lVert\mathbf{x}_j-\mathbf{c}_k\rVert^2,
+\end{aligned}
+\label{eq:flicm-objective}
+\end{equation}
+where $\mathcal{N}_i$ is the $3\times3$ neighbourhood of pixel $i$ and
+$d_{ij}$ the spatial distance between pixels $i$ and $j$. Memberships are
+updated as in Eq.~(\ref{eq:fcm-updates}) with the augmented squared
+distance $\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2+G_{ik}$, and prototypes
+by the usual weighted mean. In the implementation, $G_{ik}$ is computed by
+convolving the per-pixel term $(1-u_{ik})^m\lVert\mathbf{x}_i-
+\mathbf{c}_k\rVert^2$ with the fixed kernel whose centre weight is 0,
+edge-neighbour weights are $1/2$ and corner weights are
+$1/(\sqrt{2}+1)$, with reflected borders. FLICM is fitted on 80 randomly
+chosen training images resized to $112\times112$ (at most 30 iterations),
+because its neighbourhood term requires image structure rather than an
+unstructured pixel sample; at membership-map construction time, three
+FLICM membership iterations are applied to each full-resolution image.
+FLICM is the only mechanism whose membership for a pixel depends on
+neighbouring pixels, so its maps are expected a priori to be spatially
+smoother; whether that helps classification is an empirical question
+(RQ2). Two implementation facts qualify Eq.~(\ref{eq:flicm-objective}):
+the update actually computed uses the augmented distance
+$\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2+G_{ik}$ with $G_{ik}$ evaluated
+from the previous iterate, so the written objective is not exactly the
+objective whose minimiser the update computes; and FLICM is fitted on
+different data (80 images at $112\times112$, at most 30 iterations) from
+the other mechanisms (a shared sample of up to 150,000 pixels, at most
+100 iterations), with membership at training time computed within crops
+(Section~\ref{sec:map-construction}). Mechanism rankings therefore confound the fuzzy mechanism
+with fitting data, initialisation and iteration budget.
+
+\FloatBarrier
+\subsubsection{Gustafson--Kessel FCM (GK-FCM)}
+
+GK-FCM \citep{gustafson1978fuzzy} gives each cluster its own adaptive
+Mahalanobis norm. With fuzzy covariance matrix
+\begin{equation}
+\mathbf{F}_k=\frac{\sum_{i=1}^{N}u_{ik}^{m}
+(\mathbf{x}_i-\mathbf{c}_k)(\mathbf{x}_i-\mathbf{c}_k)^{\top}}
+{\sum_{i=1}^{N}u_{ik}^{m}},
+\label{eq:gk-covariance}
+\end{equation}
+the norm-inducing matrix is volume-normalised,
+\begin{equation}
+\mathbf{A}_k=\bigl(\rho\det\mathbf{F}_k\bigr)^{1/3}\mathbf{F}_k^{-1},
+\qquad \rho=1,
+\label{eq:gk-norm}
+\end{equation}
+so clusters may be ellipsoidal with different orientations at fixed
+volume. Distances become
+$d_{ik}^2=(\mathbf{x}_i-\mathbf{c}_k)^{\top}\mathbf{A}_k
+(\mathbf{x}_i-\mathbf{c}_k)$, memberships follow
+Eq.~(\ref{eq:fcm-updates}) with these distances, and prototypes are
+weighted means as in FCM. For numerical stability the covariance is
+regularised by shrinking it towards a scaled identity,
+$\mathbf{F}_k\leftarrow(1-\gamma_{\mathrm{GK}})\mathbf{F}_k+
+\gamma_{\mathrm{GK}}(\det\mathbf{F}_k)^{1/3}\mathbf{I}+10^{-6}\mathbf{I}$
+with $\gamma_{\mathrm{GK}}=0.1$, where the determinant in the shrinkage
+term is that of the \textit{unshrunk} $\mathbf{F}_k$ and
+$\det\mathbf{F}_k$ is then recomputed from the shrunk matrix for
+Eq.~(\ref{eq:gk-norm}); the order matters for exact reproduction. The first iteration uses Euclidean distances
+($\mathbf{A}_k=\mathbf{I}$).
+
+
+\FloatBarrier
+\subsubsection{Membership-map construction}
+\label{sec:map-construction}
+
+Given fitted mechanism parameters, any image with LAB pixels
+$\mathbf{x}_{pq}$ at positions $(p,q)$ is mapped to a membership tensor
+$\mathbf{U}\in[0,1]^{224\times224\times K}$ with
+$U_{pqk}=u_k(\mathbf{x}_{pq})$ computed by that mechanism's membership
+rule (for FLICM, including the neighbourhood term). Memberships at each
+pixel sum to one. Channel $k$ is thus a soft spatial map of ``how much of
+colour prototype $k$'' is present at each location, and the prototype
+itself can be converted back to RGB for display as a swatch. Training
+crops are taken in LAB space and converted to membership maps on the fly
+in the scaled implementation, which is equivalent to cropping the
+membership map for all mechanisms except FLICM, whose neighbourhood term
+is then computed within the crop; this implementation detail is noted for
+reproducibility.
+
+
+Procedure~1 summarises membership-map construction for one dataset.
+
+\procedurebox{Procedure 1: Fuzzy colour membership-map generation}{%
+\begin{enumerate}
+\item Input: training images with labels; mechanism
+$\in\{$FCM, KFCM, PFCM, FLICM, GK-FCM$\}$; number of clusters $K$;
+fuzziness $m=2.0$; seed 42.
+\item Resize each image to $224\times224$ (\texttt{INTER\_AREA}, forced
+square) and convert RGB to OpenCV 8-bit encoded LAB (Section~\ref{sec:preproc}).
+\item Draw the fitting sample from training images only: 500 pixels per
+image (scaled protocol), capped at a shared subset of 150,000 pixels for
+Stage~2; for FLICM, draw 80 training images at $112\times112$ instead.
+\item Initialise $K$ prototypes as observed pixel colours with distinct
+encoded LAB values (seed 42; centres are not shared across mechanisms).
+\item Iterate the mechanism's membership and prototype updates
+(Eqs.~(\ref{eq:fcm-updates})--(\ref{eq:gk-norm}) as applicable), with
+squared distances guarded by $+10^{-10}$, until prototype shift
+$<10^{-4}$ or the iteration cap (100; FLICM fit 30) is reached.
+\item For every image in every split, compute per-pixel memberships
+$U_{pqk}$ by the fitted mechanism's rule (three neighbourhood iterations
+per image for FLICM), giving a $224\times224\times K$ membership map
+whose channels sum to one at each pixel.
+\item Output: membership maps for CNN training/evaluation; prototypes in
+encoded LAB, with true-LAB conversions and RGB swatches for display.
+\end{enumerate}}
+
+\FloatBarrier
+\subsection{Classification using CNN}
+\label{sec:cnn}
+
+The proposed CNN model is trained employing the membership maps in order
+to determine the mineral or thin-section class of an image.
+Table~\ref{tab:cnn} describes the architecture of the proposed CNN model.
+
+The classifier is a four-block CNN trained from scratch, with variable input channels $K$ and
+variable output classes, summarised in Table~\ref{tab:cnn}. Four
+convolutional blocks with filter counts $(b,2b,4b,4b)$ (base width
+$b=16$ by default) each contain two $3\times3$ convolutions with padding,
+batch normalisation and ReLU, followed by $2\times2$ max pooling. Global
+average pooling makes the network input-size agnostic, which permits
+training on random crops and evaluation on full $224\times224$ membership
+maps. A dropout layer precedes a softmax output layer over the classes.
+For logits $\mathbf{z}$, class probabilities are
+$p_y=\exp(z_y)/\sum_{y'}\exp(z_{y'})$, and training minimises
+class-weighted cross-entropy,
+\begin{equation}
+\mathcal{L}=-\sum_{n} w_{y_n}\log p_{y_n}(\mathbf{U}_n),
+\qquad
+w_y\propto \frac{1}{n_y},
+\label{eq:cnn-loss}
+\end{equation}
+with balanced class weights $w_y$ computed from the fitting subset.
+Optimisation uses AdamW with weight decay $10^{-4}$ by default, a
+reduce-on-plateau learning-rate schedule (factor 0.5, patience 4, minimum
+$10^{-5}$), and early stopping on validation/monitor loss with patience 10
+and restoration of the best weights. Augmentation consists of random
+crops, horizontal and vertical flips, and rotations by multiples of
+$90^\circ$, applied identically to all channels so that membership
+semantics are preserved. No pretrained weights are used: with $K$ input
+channels of membership semantics, ImageNet-pretrained filters would not
+transfer directly, and training from scratch avoids confounding the mechanism comparison with
+pretrained-feature compatibility, although the comparison remains
+confounded at the representation level as stated in Section~\ref{sec:fuzzy}. The
+theoretical receptive field is $76\times76$ input pixels at output stride
+16, so a $64\times64$ training crop is smaller than the receptive field
+and border effects are material; batch-normalisation statistics are
+estimated on crops but applied to full $224\times224$ maps at evaluation,
+a train/eval distribution shift that is noted rather than corrected. The
+parameter count is a function of $K$, $b$ and $Y$ (dominated by the
+$4b$-channel blocks, with the first convolution contributing
+$9Kb+b$ weights and biases); the exact count for each selected
+configuration is \pending{} to be reported with Table~\ref{tab:cnn} once
+$K$ and $b$ are selected, since $K$ changes the first-layer parameter
+count across the Stage~1 comparison.
+
+\begin{table}[htbp]
+\centering
+\caption{CNN architecture. $K$ is the number of membership channels,
+$b$ the base filter width (default 16, searched over $\{8,16\}$ in the
+scaled protocol) and $Y$ the number of classes (19 or 8). Spatial size is
+shown for a training crop of side $P$; global average pooling admits any
+input size, and evaluation uses full $224\times224$ maps.}
+\label{tab:cnn}
+{\footnotesize \begin{tabular}{@{}llll@{}}
+\toprule
+Stage & Operation & Output channels & Spatial size \\
+\midrule
+Input & Membership map & $K$ & $P\times P$ \\
+Block 1 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $b$ & $P/2$ \\
+Block 2 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $2b$ & $P/4$ \\
+Block 3 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $4b$ & $P/8$ \\
+Block 4 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $4b$ & $P/16$ \\
+Head & Global average pooling, dropout, dense softmax & $Y$ & $1\times1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+Procedure~2 summarises CNN training under the staged protocol of
+Section~\ref{sec:protocol}.
+
+\procedurebox{Procedure 2: CNN training on membership maps}{%
+\begin{enumerate}
+\item Input: membership maps (Procedure~1); fitting subset, monitor set
+and their fractions for the current stage (Section~\ref{sec:protocol}); run seed.
+\item Compute balanced class weights from the fitting subset only.
+\item Each epoch, draw the stated number of random crops per image
+(default $64\times64$, 2 crops), applying flips and $90^{\circ}$
+rotations identically to all $K$ channels; for FLICM, compute memberships
+within the crop.
+\item Train the Table~\ref{tab:cnn} network from scratch with AdamW,
+class-weighted cross-entropy (Eq.~(\ref{eq:cnn-loss})),
+reduce-on-plateau scheduling (factor 0.5, patience 4, minimum $10^{-5}$)
+and early stopping on monitor loss (patience 10, restore best weights).
+\item Evaluate on full $224\times224$ membership maps; report the metrics
+of Section~\ref{sec:metrics} with the training fraction and selection split stated.
+\end{enumerate}}
+
+\FloatBarrier
+\subsection{Cluster-level Kernel SHAP explainability}
+\label{sec:shap-method}
+
+Additionally, an explainability analysis is applied to the acquired
+membership representation in order to emphasise the colour clusters that
+are utilised to predict the class of an image.
+
+Explanations treat each colour cluster as a player in a cooperative game
+\citep{lundberg2017unified}. For a test image with membership map
+$\mathbf{U}$ and predicted class $\hat{y}$, define a binary coalition
+vector $\mathbf{z}\in\{0,1\}^K$, where $z_k=1$ keeps cluster $k$'s
+membership channel and $z_k=0$ replaces it by its background value
+$\bar{u}_k$, the mean membership of cluster $k$ over pixels of 100 randomly
+chosen training images. The masked map is renormalised per pixel so
+memberships again sum to one:
+\begin{equation}
+\widetilde{U}_{pqk}(\mathbf{z})=
+\frac{z_k U_{pqk}+(1-z_k)\bar{u}_k}
+{\sum_{j=1}^{K}\bigl(z_j U_{pqj}+(1-z_j)\bar{u}_j\bigr)},
+\qquad
+f(\mathbf{z})=p_{\hat{y}}\bigl(\widetilde{\mathbf{U}}(\mathbf{z})\bigr).
+\label{eq:shap-masking}
+\end{equation}
+The Shapley value of cluster $k$ is
+\begin{equation}
+\phi_k=\sum_{\mathcal{S}\subseteq\{1,\dots,K\}\setminus\{k\}}
+\frac{|\mathcal{S}|!\,(K-|\mathcal{S}|-1)!}{K!}
+\Bigl[f(\mathcal{S}\cup\{k\})-f(\mathcal{S})\Bigr],
+\label{eq:shapley}
+\end{equation}
+estimated with Kernel SHAP \citep{lundberg2017unified} using
+$\max(600,20K)$ coalition samples per image and no $L_1$ regularisation,
+with the all-absent coalition $\mathbf{z}=\mathbf{0}$ as background. As
+$\mathbf{z}\to\mathbf{0}$ the renormalised map in
+Eq.~(\ref{eq:shap-masking}) tends to the background-only map
+$\bar{u}_k/\sum_j\bar{u}_j$, an artificial near-uniform input; masked
+inputs are therefore partly off-manifold, and attributions are relative
+to that background, not to ``absence of colour''. By construction
+$\sum_k\phi_k\approx f(\mathbf{1})-f(\mathbf{0})$; the mean absolute
+additivity gap $\lvert(f(\mathbf{1})-f(\mathbf{0}))-\sum_k\phi_k\rvert$ is
+reported only as a numerical convergence check on the Kernel SHAP
+estimator, not as evidence of faithfulness. At least three test images
+per class are explained. The current scaled implementation prefers
+correctly classified images, filling with misclassified ones only if
+fewer than three correct images exist, and explains the final run with
+the lowest monitor loss; both choices bias stability and plausibility
+upwards (for \texttt{scidb\_data} the monitor overlaps training data,
+Section~\ref{sec:protocol}), so the final analysis must pre-specify stratified random
+sampling with correctly and incorrectly classified images reported
+separately, group profiles by true class and by predicted class
+distinctly (the current grouping by predicted class mixes misclassified
+fills into profiles), and state the explained model and its test metrics
+relative to the ensemble: \pending{} Class-by-cluster mean SHAP profiles
+and the top clusters per class, with prototype values in both encoded
+and true LAB coordinates and swatches, summarise which colours influence
+each class prediction. Within- versus between-class similarity of SHAP
+vectors will be tested by an image-level permutation test; a
+Mann--Whitney $U$ test over image \textit{pairs} is not valid here
+because pairs share images, so pair counts wildly overstate the
+effective sample size, and any such $p$-value from the current code is
+descriptive only and will not be quoted inferentially. Faithfulness
+checks---a deletion curve against random-cluster deletion, background
+sensitivity, and at least one model-randomisation sanity check
+\citep{adebayo2018sanity}---are required before interpretability is
+claimed and are currently \pending{} SHAP values explain the trained
+model under this masking scheme; they are not causal claims about
+mineralogy.
+
+
+\FloatBarrier
+\section{Experimental results}
+\label{sec:experiments}
+
+Experiments are still running. This section is structured so that verified
+numbers can be inserted without restructuring, and every unavailable value
+is marked \pending{} No accuracy, index value or $p$-value is estimated.
+Results are reported per dataset throughout, in argumentative order: dataset
+description first, then protocol and evaluation criteria, then the proposed
+model's results, and finally results based on that analysis, with the
+number of clusters and the mechanism examined before final performance.
+
+\FloatBarrier
+\subsection{Dataset description}
+\label{sec:datasets}
+
+In this proposed work, two datasets are used to evaluate the proposed
+methodology, detailed in Table~\ref{tab:datasets}. The full pipeline is run
+separately on each, using its own train/validation/test sets; there is no
+cross-dataset final testing, so no claim about transfer between the
+collections is made. The VyasAI Thin\_Section\_Dataset
+is a 19-class thin-section collection with provided train, validation and
+test splits. The \texttt{scidb\_data} collection contains 8 mineral
+classes---amphibole, common pyroxene, crossstone, garnet, peridot,
+plagioclase, sago and tourmaline---and is split stratified 80/20 into train
+and test with seed 42. Test-split exposure under the scaled protocol is stated once in Section~\ref{sec:protocol}. Exact per-split and per-class image counts are to be inserted
+from the verified data manifest: \pending{} Dataset provenance, licensing
+and acquisition details (microscope, polarization mode, magnification) are
+likewise to be confirmed and stated here before submission, since
+Section~\ref{sec:lit-colour} shows they condition any colour-based claim: \pending{}
+
+
+
+
+The 19 thin-section class names are \pending{} to be listed verbatim from
+the dataset manifest; no per-class claim can be assessed until they and
+the per-class counts are stated. The \texttt{scidb\_data} labels above
+(including ``crossstone'' and ``sago'', which are not standard mineral
+names) are reproduced verbatim as source labels; their geological
+definitions, and the polarization mode and magnification of acquisition,
+are \pending{} to be verified against the source taxonomy rather than
+assumed. No duplicate or near-duplicate audit across splits, and no
+specimen-level grouping statement, currently exists for either dataset:
+the \texttt{scidb\_data} split is by image path with only a
+path-disjointness check, and the provided thin-section splits are taken
+on faith, so patches from the same thin section or source photograph
+could straddle splits. Because a colour-prototype method is especially
+vulnerable to near-duplicate colour palettes across splits, an
+exact-duplicate and perceptual-hash audit is required before performance
+figures are interpreted (\pending{}; Section~\ref{sec:discussion}). Dataset citations are
+likewise \pending{}; neither dataset source is yet cited in the
+bibliography, which must be corrected before submission.
+
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{Datasets. Each dataset is processed independently with its own
+splits, prototypes, hyperparameters and models. Image counts are pending
+verification from the data manifest.}
+\label{tab:datasets}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.34\textwidth}p{0.12\textwidth}p{0.26\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Dataset & Classes & Splits & Images (train/val/test) \\
+\midrule
+VyasAI Thin\_Section\_Dataset & 19 & Provided train/val/test & \pending{} \\
+\texttt{scidb\_data} & 8 & Stratified 80/20 train/test & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Experimental protocol and evaluation criteria}
+\label{sec:protocol-criteria}
+
+\FloatBarrier
+\subsubsection{Staged protocol, provenance and selection caveat}
+\label{sec:protocol}
+
+For each dataset the experiment proceeds in four stages plus explanation.
+\textbf{Stage 1 ($K$ comparison).} FCM prototypes are fitted for
+$K\in\{10,20,30\}$ on the training pixel sample, and one CNN per $K$
+(seed 42) is trained on a stratified 90\% fitting subset of the training
+split with the remaining 10\% as early-stopping monitor.
+\textbf{Stage 2 (mechanism comparison).} All five mechanisms are fitted
+at the chosen $K$ on a shared pixel subset (up to 150,000 pixels; FLICM
+on training images as in Section~\ref{sec:fuzzy}), validity and map-quality measures
+are computed on training images, and one CNN per mechanism (seed 42,
+90\% fitting subset) is trained under the same architecture and training
+settings. \textbf{Stage 3 (hyperparameter search).} Four randomized
+trials (scaled protocol) over learning rate, dropout, crop size, weight
+decay, base filter width, crops per image and batch size, training on a
+stratified 80\% of the training split with a 20-epoch cap. The remaining
+20\% holdout is used \textit{both} as early-stopping monitor and as the
+ranking metric (holdout error), which optimistically biases holdout
+error and selects partly for monitor luck; with four trials in seven
+dimensions this stage is a coarse screen, not an optimisation, and all
+trials, not only the winner, will be reported. Ranking at a 20-epoch cap
+need not transfer to the 30/40-epoch final budget.
+\textbf{Stage 4 (final runs).} The chosen configuration is retrained
+with seeds 143, 144 and 145 on 100\% of the training split and evaluated
+on the test split. Because Stages~1--3 train on 90\%, 90\% and 80\%
+respectively and Stage~4 on 100\%, stage performances are not directly
+comparable and must not be read as a funnel; every results table caption
+states its training fraction. For \texttt{scidb\_data} the Stage~4
+early-stopping monitor is a stratified 15\% slice of the training split
+while training uses the full training split, so the monitor loss is
+training loss, best-epoch selection is biased, and the SHAP model choice
+inherits that contamination; for the thin-section dataset the monitor is
+a stratified subset of up to 300 validation images disjoint from
+training. A disjoint monitor for \texttt{scidb\_data} final runs is
+required project work. \textbf{Explanation.} Cluster-level Kernel SHAP is
+computed as in Section~\ref{sec:shap-method}.
+
+One protocol weakness must be stated plainly. In the scaled
+implementation, Stages~1 and 2 rank $K$ and mechanism by macro-F1
+evaluated on the \textit{test} split, and Stage~4 then reports final
+performance on that same test split. Cumulative test exposure per dataset
+is at least eleven evaluations (three $K$ runs, five mechanism runs,
+three final runs, the ensemble and the SHAP model) before any ``final''
+number. Test-informed selection inflates the expected final figures
+(winner's curse); they are \textit{not} an upper bound, since a retrained
+final model can land anywhere, and they cannot be quoted as test
+performance in the usual sense. This design originated in the thin-section
+notebook, where $K$ was likewise test-selected and mechanisms were
+test-ranked before a later validation re-ranking. A confirmatory rerun
+selecting $K$ and mechanism on validation data only (the provided
+thin-section validation split; a carved-out validation split for
+\texttt{scidb\_data}), with the test split touched once at Stage~4, is
+mandatory before submission, and both test-selected and
+validation-selected figures and their difference---which estimates the
+selection bias---must be reported. Until then every Stage~4 figure
+carries this caveat. Single-run Stage~1--2 cells (seed 42 only) likewise
+cannot support fine rankings: CNN seed variance on small datasets may
+exceed $K$ or mechanism effects, no paired per-image comparison
+(McNemar/paired bootstrap) or multiplicity control across
+$3\times5\times2$ cells and four search trials is yet applied, and the
+selected $K$/mechanism may be a coin flip on which all downstream stages
+are conditioned. At least three seeds per Stage~1--2 cell are required
+project work.
+
+Table~\ref{tab:provenance} states the provenance of each stage per
+dataset, correcting any impression that the staged protocol simply
+mirrors both original notebooks. The scaled implementation is a PyTorch
+\citep{paszke2019pytorch} reimplementation of the Keras notebooks, with
+scikit-learn \citep{pedregosa2011scikit} and OpenCV
+\citep{bradski2000opencv} utilities; equivalence with the notebooks is
+\textit{not} validated by a matched run, and AdamW defaults, class-weight
+loss normalisation and batch-normalisation behaviour differ between
+frameworks, so it is a reimplementation of unknown numerical equivalence.
+Default scaled training settings are learning rate $10^{-3}$, dropout
+0.5, crop $64\times64$, 2 crops per image per epoch, batch size 32, base
+width 16, weight decay $10^{-4}$, patience 10, and maximum epochs 30
+(thin-section) or 40 (\texttt{scidb\_data}). Seed 42 governs splitting,
+pixel sampling, prototype initialisation and search sampling; final runs
+use seeds 143--145. Clustering uses training pixels only and class
+weights are computed from the fitting subset only; early stopping does
+not monitor the test split, but $K$/mechanism selection currently does,
+which is the consequential exposure. \pending{} Hardware, software
+versions and wall-clock times are to be inserted from the run log.
+
+\begin{table}[htbp]
+\centering
+\caption{Protocol provenance and scaled deviations, per dataset. Stages
+marked ``new'' for \texttt{scidb\_data} are new design in this project,
+not scaled versions of its notebook.}
+\label{tab:provenance}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.22\textwidth}p{0.23\textwidth}p{0.23\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Aspect & Thin-section notebook (original) & \texttt{scidb\_data} notebook (original) & Scaled protocol (this paper) \\
+\midrule
+$K$ comparison & $K\in\{10,20,30\}$, test-selected & None: $K=10$ fixed (Stage~1 new) & $K\in\{10,20,30\}$, test-selected (to be rerun on validation) \\
+Mechanisms & Five; test-ranked, then validation re-ranked & FCM only (Stage~2 new) & Five; test-ranked, 1 run each, seed 42 \\
+Hyperparameter search & 12 randomized trials, up to 60 epochs & 8-configuration grid $\times$ 5-fold CV & 4 randomized trials, 20 epochs, reduced space \\
+Explanation & Kernel SHAP, $\ge3$ images/class & Grad-CAM (SHAP new) & Kernel SHAP, $\ge3$ images/class \\
+Pixel sample / iterations & 2000 px/image; max 150 iter. & \pending{} to verify & 500 px/image; max 100 iter. (FLICM fit 30) \\
+Validity images & 100 training images & \pending{} to verify & 50 training images, unstratified \\
+Crop / crops per image & $96\times96$ default, 6 & \pending{} to verify & $64\times64$ default, 2 \\
+Maximum epochs & 60 & \pending{} to verify & 30 (thin), 40 (scidb) \\
+Final repeated runs & 25 & \pending{} to verify & 3 (seeds 143--145) \\
+Cross-validation & ``5-fold on validation'' (retrains on same training data, repartitions validation only; not model CV) & 5-fold CV in grid search & Omitted \\
+Framework / compute & Colab GPU, TensorFlow/Keras & Colab GPU, TensorFlow/Keras & CPU only, PyTorch reimplementation \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Metrics and validity definitions}
+\label{sec:metrics}
+
+
+Let $Y$ be the number of classes and, for class $y$, let
+$\mathrm{TP}_y,\mathrm{FP}_y,\mathrm{FN}_y$ be true/false positives and
+false negatives on the evaluation split, with support $n_y$. The reported
+metrics are
+\begin{align}
+\mathrm{Accuracy}&=\frac{\sum_y \mathrm{TP}_y}{\sum_y n_y}, &
+\mathrm{Precision}_y&=\frac{\mathrm{TP}_y}{\mathrm{TP}_y+\mathrm{FP}_y},\\
+\mathrm{Recall}_y&=\frac{\mathrm{TP}_y}{\mathrm{TP}_y+\mathrm{FN}_y}, &
+\mathrm{F1}_y&=\frac{2\,\mathrm{Precision}_y\mathrm{Recall}_y}
+{\mathrm{Precision}_y+\mathrm{Recall}_y},
+\end{align}
+with macro-averaged precision, recall and F1 the unweighted means of the
+per-class values over $y=1,\dots,Y$, balanced accuracy the mean per-class
+recall, and error rate $1-\mathrm{Accuracy}$. Macro-F1 is the primary
+selection metric because class frequencies are unequal
+(\pending{} per-class counts). Per-class precision/recall/F1 with support
+and confusion matrices (counts, run-averaged counts and row-normalised)
+are reported. Final performance is summarised over repeated runs as mean
+(SD) with range; with three scaled runs the SD is a weak stability
+summary and is labelled as such. Uncertainty over the finite test set,
+the dominant term, is quantified by bootstrap confidence intervals over
+test images (per run and for the ensemble, the latter not comparable with
+single runs), and performance is compared with majority-class and
+stratified-chance baselines rather than uniform chance $1/Y$, which
+ignores class imbalance. A one-sided one-sample $t$-test of three run
+accuracies against $1/Y$, inherited from the notebooks, is not valid
+inference---runs share one test set and are not independent population
+samples---and will not be quoted as evidence; if reported at all it is
+labelled descriptive. No $p$-value in this draft is estimated in advance
+of the data.
+
+Internal validity and map-quality indices are defined as follows.
+Mechanisms are compared not only by downstream accuracy but also by
+internal validity indices and membership-map quality measures computed on
+training images (100 images in the original notebook design; 50 in the
+scaled protocol). Writing $N_{v}$ for the total number of pixels examined (distinct from
+the fitting-sample size $N$ of Section~\ref{sec:method}), the indices are: the partition coefficient \citep{bezdek1974cluster}
+$\mathrm{PC}=N_{v}^{-1}\sum_i\sum_k u_{ik}^2$ (higher is crisper); the
+partition entropy $\mathrm{PE}=-N_{v}^{-1}\sum_i\sum_k u_{ik}\log u_{ik}$
+(lower is crisper); the Xie--Beni index \citep{xie1991validity}
+$\mathrm{XB}=\sum_i\sum_k u_{ik}^{m}\lVert\mathbf{x}_i-\mathbf{c}_k\rVert^2
+/\bigl(N_{v}\min_{k\ne j}\lVert\mathbf{c}_k-\mathbf{c}_j\rVert^2\bigr)$ (lower
+is better); and a fuzzy Davies--Bouldin index averaging, over clusters,
+the worst ratio of within-cluster scatters to prototype separation (lower
+is better). Map-quality measures are: mean absolute reconstruction error
+$\mathrm{AME}=\mathrm{mean}\,\lvert\mathbf{x}_i-\sum_k u_{ik}\mathbf{c}_k
+\rvert$; spatial coherence SCI, one minus a quarter of the mean absolute
+membership change between horizontal and vertical neighbours; boundary
+preservation BPI, the correlation between LAB-image gradient magnitude and
+membership-map gradient magnitude; mean cluster usage MCU, the
+exponential of the entropy of mean cluster usage divided by $K$ (higher
+means more balanced usage); and pepper-and-salt rate PS, the fraction of
+pixels whose hard label differs from all four direct neighbours. These
+definitions follow the notebook implementation exactly, including the use
+of Euclidean distances in XB and the Davies--Bouldin scatter for every
+mechanism, which favours no mechanism's native metric but should be borne
+in mind when interpreting GK-FCM and KFCM values.
+
+
+These indices must be interpreted with explicit caveats. SCI, BPI, MCU,
+PS and AME are definitions inherited from the notebooks with no citation
+or independent validation; they are reported as descriptive map
+statistics, not as established validity measures. PC and PE are
+near-redundant summaries of partition crispness. XB is hostage to the
+single closest prototype pair in its denominator. Euclidean XB and
+Davies--Bouldin values penalise GK-FCM and KFCM for not optimising a
+metric they never claimed to optimise. SCI and PS reward spatial
+smoothness, which FLICM optimises by construction, so FLICM's advantage
+on those rows is a construction artefact, not independent evidence.
+Validity images are sampled without class stratification in the scaled
+protocol, and per-image means with standard deviations (\pending{}) are
+required before small index differences are interpreted. Finally, RQ2's
+``judged jointly'' is given a pre-specified decision rule in this
+revision, before results are examined: the primary criterion is
+downstream macro-F1 under the selection protocol of Section~\ref{sec:protocol}; validity
+and map-quality indices are used only as a tie-break when downstream
+margins are within seed noise, and any disagreement between the validity
+ranking and the downstream ranking will be reported rather than resolved
+post hoc by selecting a favourable index.
+
+\FloatBarrier
+\subsubsection{Comparative framework and baselines}
+\label{sec:baselines}
+
+No baseline or ablation has yet been run, so no claim that the fuzzy
+encoded-LAB representation helps---relative to raw pixels, hard
+quantization, RGB-space clustering or classical colour features---can
+currently be made; accuracy so far would be accuracy against nothing.
+Table~\ref{tab:baselines} is the required comparative framework: each
+baseline must be run under the same selection protocol (validation-based,
+Section~\ref{sec:protocol}), the same seeds and the same training fractions before
+contribution (i) of Section~\ref{sec:intro} is asserted. Raw-RGB and hard-assignment
+baselines are non-negotiable; if compute forbids the full set, those two
+plus majority-class come first. Comparisons with prior published results
+\citep{piresdelima2020petrographic,kim2025automated,basso2025petrographic}
+are contextual only, given differences in dataset scale, class count,
+polarization information and selection protocol, and no like-for-like
+superiority claim will be made where protocols differ. A cheap
+colour-perturbation study (channel-gain/white-balance jitter on test
+images, membership versus raw-RGB degradation) is likewise required
+before any robustness language is used, since the representation may
+degrade faster than raw RGB under the shift documented by
+\citet{back2024rocks}.
+
+\begin{table}[htbp]
+\centering
+\caption{Required comparative framework. No row has yet been run; every
+cell is pending project work, not a result. Each comparator must use the same training fractions and validation-based selection as the proposed model.}
+\label{tab:baselines}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.52\textwidth}p{0.20\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Comparator (same architecture/settings, validation-selected) & Thin-section macro-F1 & \texttt{scidb\_data} macro-F1 \\
+\midrule
+Majority-class baseline & \pending{} & \pending{} \\
+Stratified-chance baseline & \pending{} & \pending{} \\
+Raw RGB CNN (3 channels) & \pending{} & \pending{} \\
+Encoded-LAB 3-channel CNN & \pending{} & \pending{} \\
+Hard-assignment (argmax/one-hot) maps at selected $K$ & \pending{} & \pending{} \\
+FCM membership maps in RGB space at selected $K$ & \pending{} & \pending{} \\
+Colour histogram + random forest/SVM & \pending{} & \pending{} \\
+Fuzzy membership maps (proposed, selected mechanism) & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Proposed model results}
+\label{sec:model-results}
+
+\FloatBarrier
+\subsubsection{Representation results}
+\label{sec:representation}
+
+Validity and map-quality indices are defined in Section~\ref{sec:metrics}, before the
+tables that use them.
+
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Learned FCM colour prototypes (encoded LAB $\rightarrow$ RGB
+swatches) for $K=10,20,30$ for each dataset, with example membership maps
+for the most-used channels of one training image per dataset.}
+\caption{Colour prototypes and example membership maps (placeholder). Each
+swatch will be a cluster prototype; each map one input channel of the CNN.}
+\label{fig:prototypes}
+\end{figure}
+Figure~\ref{fig:prototypes} will depict the learned prototypes as RGB
+swatches with example membership maps, so that the colour vocabulary at
+each $K$ can be inspected directly; it is currently a placeholder. \pending{} The selected $K$ and mechanism per
+dataset, per-class prototype coverage/usage, identification of
+background-like prototypes, and the agreement or disagreement between
+validity and downstream rankings are to be stated here. Tables~\ref{tab:validity} and \ref{tab:mapquality} will report internal validity and membership-map quality on training images, under the interpretation caveats of Section~\ref{sec:metrics}.
+
+\begin{table}[htbp]
+\centering
+\caption{Internal cluster validity on training images at the selected
+$K$ (50 images, scaled protocol). XB: Xie--Beni (lower better); Fuzzy DB:
+fuzzy Davies--Bouldin (lower better); PC: partition coefficient (higher
+crisper); PE: partition entropy (lower crisper). Euclidean distances are
+used for XB/DB for all mechanisms (Section~\ref{sec:metrics}); values are means over images, with per-image SDs to be added. Prototypes are fitted on training pixels only; no CNN training fraction applies.}
+\label{tab:validity}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.18\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}@{}}
+\toprule
+Dataset & Mechanism & XB $\downarrow$ & Fuzzy DB $\downarrow$ & PC $\uparrow$ & PE $\downarrow$ \\
+\midrule
+Thin-section & FCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & KFCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & PFCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & FLICM & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & KFCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & PFCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FLICM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{table}[htbp]
+\centering
+\caption{Membership-map quality on training images at the selected $K$
+(50 images, scaled protocol). AME: reconstruction error (lower better);
+SCI: spatial coherence (higher smoother); BPI: boundary preservation
+(higher better); MCU: mean cluster usage balance (higher more balanced);
+PS: pepper-and-salt rate (lower better). Prototypes are fitted on training pixels only; no CNN training fraction applies.}
+\label{tab:mapquality}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.16\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Dataset & Mechanism & AME $\downarrow$ & SCI $\uparrow$ & BPI $\uparrow$ & MCU $\uparrow$ & PS $\downarrow$ \\
+\midrule
+Thin-section & FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & KFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & PFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & FLICM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & KFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & PFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FLICM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Hyperparameter search and CNN training}
+\label{sec:training}
+
+Table~\ref{tab:hp} describes the four randomized-search trials per dataset
+(20-epoch cap, ranked by holdout error on the same 20\% holdout used as
+early-stopping monitor) and the selected configuration. \pending{} The
+selected hyperparameters per dataset, the spread of holdout error across
+all trials, and training/validation curves are to be stated here. With
+four trials the search is a coarse screen, not an optimisation;
+sensitivity claims will be limited accordingly, and the final dropout
+rate will be stated in the caption of Table~\ref{tab:cnn}.
+
+\begin{table}[htbp]
+\centering
+\caption{Stage 3: randomized hyperparameter search (4 trials per dataset,
+scaled protocol; 80\% fitting subset, 20\% holdout used as both monitor and ranking metric) and selected configuration. Full trial table to be inserted from the run log.}
+\label{tab:hp}
+{\scriptsize\setlength{\tabcolsep}{3pt} \begin{tabular}{@{}p{0.27\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+\toprule
+ & Thin-section (19 classes) & \texttt{scidb\_data} (8 classes) \\
+\midrule
+Search space & \multicolumn{2}{p{0.54\textwidth}}{lr $\{3,5,10,20\}\times10^{-4}$; dropout
+$\{0.2,\dots,0.6\}$; patch $\{64,96\}$; weight decay
+$\{10^{-5},10^{-4},10^{-3}\}$; base width $\{8,16\}$; crops/image
+$\{2,3\}$; batch $\{16,32,64\}$} \\
+Trials (holdout error) & \pending{} & \pending{} \\
+Selected configuration & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Training and monitor/validation accuracy and loss curves
+versus epoch for the final runs of each dataset (3 seeds), with the
+early-stopping epoch marked.}
+\caption{CNN training curves for the final configuration on each dataset (Stage 4, 100\% of the training split; placeholder).}
+\label{fig:curves}
+\end{figure}
+
+Figure~\ref{fig:curves} will show training and monitor curves;
+Figure~\ref{fig:confusion} will show the ensemble and run-averaged
+confusion matrices; both figures are currently placeholders. \pending{} The most-confused class pairs, and whether they are
+petrographically plausible confusions, are to be stated here only against
+the pre-registered criteria of Section~\ref{sec:stats}, not as post hoc narrative.
+
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Confusion matrices per dataset: 3-run ensemble counts,
+run-averaged counts, and row-normalised (per-class recall).}
+\caption{Confusion matrices for the final configuration on each test
+split (Stage 4, 100\% of the training split; placeholder; selection caveat of Section~\ref{sec:protocol}).}
+\label{fig:confusion}
+\end{figure}
+
+\FloatBarrier
+\subsection{Experimental results based on performance analysis}
+\label{sec:results-analysis}
+
+\FloatBarrier
+\subsubsection{Effect of the number of clusters}
+\label{sec:k-effect}
+
+The effect of the number of clusters on performance is tabulated in
+Table~\ref{tab:kcomp}, which reports the parameter effect of
+$K\in\{10,20,30\}$ (Stage~1, FCM): partition coefficient and test
+accuracy, balanced accuracy and macro-F1 from a single run per $K$ per
+dataset. \pending{} The selected $K$ per dataset, margins, and whether
+performance is monotone or peaks intermediately are to be stated here.
+Because each cell is a single seed-42 run and $K$ also changes first-layer
+parameter count, small differences must not be over-interpreted; a
+mean (SD) table over at least three seeds with validation-based selection
+is required before any $K$ effect is claimed, and the discussion will
+relate the pattern to the partition coefficient and effective
+dimensionality only at that strength.
+
+\begin{table}[htbp]
+\centering
+\caption{Stage 1: effect of the number of clusters $K$ (FCM) on test
+performance, one CNN run per $K$ per dataset (90\% fitting subset, 10\% monitor), the same architecture and training settings.
+Selection of $K$ uses test macro-F1 in the scaled protocol
+(Section~\ref{sec:protocol} caveat); a mean (SD) version over at least three seeds, selected on validation, is required before any $K$ ranking is claimed.}
+\label{tab:kcomp}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.18\textwidth}p{0.05\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}@{}}
+\toprule
+Dataset & $K$ & Partition coeff. & Accuracy & Balanced acc. & Macro-F1 & Best epoch \\
+\midrule
+Thin-section (19) & 10 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section (19) & 20 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section (19) & 30 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} (8) & 10 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} (8) & 20 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} (8) & 30 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Classifier and mechanism comparison}
+\label{sec:mechanism}
+
+Table~\ref{tab:mech} provides the Stage~2 classification performance at the
+selected $K$ for the five mechanisms under the same CNN architecture and
+training settings, and Figure~\ref{fig:mech} will plot accuracy and macro-F1
+by mechanism with prototype swatches (currently a placeholder). This is not a controlled isolation
+of the fuzzy mechanism: FLICM is fitted on different data with a smaller
+iteration budget and crop-boundary memberships, KFCM and FLICM start from
+different initial centres, and Stage~2 FCM is refitted on the shared
+subset. \pending{} The selected mechanism per dataset, the ranking of all
+five, margins relative to seed noise (unknowable from single runs), and
+validity/downstream agreement under the pre-specified decision rule of
+Section~\ref{sec:metrics} are to be stated here, examining specifically FLICM
+smoothness versus boundary preservation, PFCM typicality effects, and
+GK-FCM/KFCM departures from spherical FCM. No winner will be crowned if
+margins are within noise; in that case two candidates will be carried
+forward or the choice made on validity grounds and labelled as such.
+
+\begin{table}[htbp]
+\centering
+\caption{Stage 2: test performance by fuzzy mechanism at the selected
+$K$, one CNN run per mechanism per dataset (90\% fitting subset, 10\% monitor), the same architecture and training settings. Selection
+of mechanism uses test macro-F1 in the scaled protocol (Section~\ref{sec:protocol}
+caveat).}
+\label{tab:mech}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.16\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Dataset & Mechanism & Accuracy & Balanced acc. & Macro-F1 & Error rate & Fit time (s) \\
+\midrule
+Thin-section & FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & KFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & PFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & FLICM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+Thin-section & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & KFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & PFCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & FLICM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\texttt{scidb\_data} & GK-FCM & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Bar chart of test accuracy and macro-F1 by mechanism for
+each dataset (Stage 2), with learned prototype swatches per mechanism.}
+\caption{Classification performance and colour prototypes by fuzzy
+mechanism at the selected $K$ (Stage 2, 90\% fitting subset; placeholder).}
+\label{fig:mech}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{Relative performance analysis}
+\label{sec:final}
+
+Table~\ref{tab:final} provides the Stage~4 relative performance: three final
+runs per dataset with the selected mechanism, $K$ and hyperparameters,
+as mean (SD) with range, the three-run ensemble, majority-class baseline,
+bootstrap intervals over test images, and a statistical-significance
+column for the comparison against the strongest baseline of
+Table~\ref{tab:baselines} (paired bootstrap/McNemar over test images;
+\pending{} until baselines exist). \pending{} All values and per-class
+metrics are to be stated here. The selection-bias and monitor-overlap caveats are stated in
+Section~\ref{sec:protocol}; figures from the mandatory validation-selected rerun will be
+reported alongside, with their difference.
+
+\begin{table}[htbp]
+\centering
+\caption{Stage 4: final test performance over 3 scaled runs per dataset
+(mean $\pm$ SD, range), ensemble performance (not comparable with single runs), majority-class
+baseline, bootstrap confidence intervals over test images, and statistical
+significance against the strongest baseline of Table~\ref{tab:baselines}
+(paired bootstrap/McNemar over test images; \pending{} until baselines
+exist). Training fraction 100\%; selection caveat of Section~\ref{sec:protocol}.}
+\label{tab:final}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.24\textwidth}p{0.20\textwidth}p{0.16\textwidth}p{0.16\textwidth}p{0.16\textwidth}@{}}
+\toprule
+Metric & Summary & Thin-section (19) & \texttt{scidb\_data} (8) & Significance vs strongest baseline \\
+\midrule
+Accuracy & mean $\pm$ SD [range] & \pending{} & \pending{} & \pending{} \\
+Balanced accuracy & mean $\pm$ SD [range] & \pending{} & \pending{} & \pending{} \\
+Macro precision & mean $\pm$ SD [range] & \pending{} & \pending{} & --- \\
+Macro recall & mean $\pm$ SD [range] & \pending{} & \pending{} & --- \\
+Macro F1 & mean $\pm$ SD [range] & \pending{} & \pending{} & \pending{} \\
+Ensemble accuracy / macro-F1 & 3-run mean probability & \pending{} & \pending{} & \pending{} \\
+Majority-class baseline acc./macro-F1 & test split & \pending{} & \pending{} & --- \\
+Bootstrap 95\% CI (accuracy, macro-F1) & over test images & \pending{} & \pending{} & --- \\
+Per-class P/R/F1 & ensemble & \pending{} & \pending{} & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Statistical analysis}
+\label{sec:stats}
+
+Statistical analysis follows the corrected plan of Section~\ref{sec:metrics}:
+majority/stratified baselines, bootstrap confidence intervals over test
+images, paired per-image comparisons against baselines and between
+contending $K$/mechanism cells, multiplicity control across cells, and
+an image-level permutation test for SHAP-profile similarity. The
+inherited vs-chance $t$-test over three runs and Mann--Whitney test over
+dependent SHAP pairs are invalid as designed and will not be quoted
+inferentially. Table~\ref{tab:falsify} fixes, in advance of examining
+results, the reading under which each claim must be withdrawn or weakened;
+writing the discussion after seeing which way the numbers fall, without
+these criteria, would be HARKing. \pending{} Test statistics, effect
+sizes, exact $p$-values and sample sizes are to be inserted here.
+
+\begin{table}[htbp]
+\centering
+\caption{Pre-registered falsification criteria for the claims of this
+paper, fixed before results are examined.}
+\label{tab:falsify}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.30\textwidth}p{0.64\textwidth}@{}}
+\toprule
+Claim & Withdrawn or weakened if \\
+\midrule
+Membership maps support accurate classification (RQ1) & Final macro-F1 not materially above majority-class baseline on either dataset, or raw-RGB/hard-assignment baseline matches or exceeds it. \\
+$K$ effect (RQ1) & $K$ differences within seed-to-seed noise, or non-monotone pattern with overlapping intervals. \\
+Mechanism ranking (RQ2) & Validity and downstream rankings disagree under the pre-specified rule, or margins below seed noise. \\
+Cluster attribution is systematic (RQ3) & Same-class SHAP similarity no greater than different-class, dominant clusters are background/artefact colours, or faithfulness checks fail. \\
+Final test performance & Validation-selected rerun drops materially versus test-selected figures; that drop is the selection-bias estimate and must be reported. \\
+Gap/novelty & A prior fuzzy-membership-as-CNN-input study in geoscience/microscopy is identified. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Explainability analysis}
+\label{sec:shap-results}
+
+Table~\ref{tab:shap} will list, per class and dataset, the top colour
+clusters by mean SHAP value over the explained images (at least three
+test images per class), with prototype values in encoded and true LAB;
+Figure~\ref{fig:shap} will show per-image explanations and the
+class-by-cluster mean SHAP heatmap with prototype swatches. Both are
+currently placeholders. \pending{}
+The number explained per class by true and predicted class, how many were
+correctly classified, the explained model and its metrics versus the
+ensemble, the mean additivity gap (a convergence check only), the
+same- versus different-class SHAP similarity with the image-level
+permutation $p$-value, background-prototype dominance, and deletion/
+background-sensitivity/randomisation faithfulness results are to be
+stated here. Any class driven mainly by a background-like prototype will
+be flagged explicitly rather than explained away, following
+\citet{zheng2024explainable}.
+
+\begin{table}[htbp]
+\centering
+\caption{Top colour clusters per class by mean cluster-level Kernel SHAP
+value ($\ge3$ test images per class), with prototype encoded and true LAB coordinates.
+Full per-class table to be inserted from the SHAP output. Explained model: final run trained on 100\% of the training split (selection rule in Section~\ref{sec:shap-method}).}
+\label{tab:shap}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.28\textwidth}p{0.20\textwidth}p{0.24\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Dataset & Class & Top clusters (mean SHAP) & Prototype LAB \\
+\midrule
+Thin-section & All 19 classes & \pending{} & \pending{} \\
+\texttt{scidb\_data} & All 8 classes & \pending{} & \pending{} \\
+Additivity gap (mean $\lvert\cdot\rvert$) & --- & \pending{} & --- \\
+Same- vs different-class SHAP correlation & --- & \pending{} & --- \\
+Image-level permutation $p$ (same $>$ different) & --- & \pending{} & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\placeholderbox{Cluster-level Kernel SHAP: per-class example explanations
+(original image, top-cluster membership map, prototype-coloured SHAP bars)
+and class-by-cluster mean SHAP heatmap aligned with prototype swatches,
+for each dataset.}
+\caption{Cluster-level Kernel SHAP attribution (placeholder; explained
+model trained on 100\% of the training split). Bar colour will be the
+cluster prototype colour; positive values will support the predicted
+class, negative values oppose it.}
+\label{fig:shap}
+\end{figure}
+
+\FloatBarrier
+\section{Discussion and analysis}
+\label{sec:discussion}
+
+The proposed approach classifies mineral and thin-section images from
+fuzzy colour membership maps whose prototypes can be inspected directly,
+and attributes predictions to those membership channels. Whether that
+combination is novel in the sense claimed, and whether it works, are
+conditional on the prior-art check and results of
+Table~\ref{tab:falsify}; no unconditional novelty claim is made. Model
+performance will be compared and analysed in Section~\ref{sec:experiments} once results exist;
+the present section fixes what those comparisons can and cannot establish.
+
+\pending{} This section will be completed once results are final, against
+Table~\ref{tab:falsify}: the $K$ pattern (Table~\ref{tab:kcomp},
+Figure~\ref{fig:prototypes}) as a dimensionality trade-off, only at
+multi-seed, validation-selected strength; the mechanism comparison
+(Tables~\ref{tab:mech}, \ref{tab:validity} and \ref{tab:mapquality},
+Figure~\ref{fig:mech}) jointly under the pre-specified rule, including any
+validity/downstream disagreement; final performance
+(Table~\ref{tab:final}, Figure~\ref{fig:confusion}) against prior work
+\citep{piresdelima2020petrographic,kim2025automated,basso2025petrographic}
+contextually and against Table~\ref{tab:baselines} decisively; and the SHAP
+profiles (Table~\ref{tab:shap}, Figure~\ref{fig:shap}) for plausibility,
+stability and faithfulness \citep{adebayo2018sanity,alvarezmelis2018robust,
+zheng2024explainable}, with no post hoc ``plausible confusion'' narrative.
+Whether membership maps substitute for, or complement, raw-pixel inputs at
+modest data scale will be stated at exactly the strength the two-dataset
+evidence supports.
+
+Limitations bound every conclusion; each is stated in full where cited and
+collected here once. (1) Selection bias and single-run rankings, with the
+\texttt{scidb\_data} monitor overlap (Section~\ref{sec:protocol}):
+validation-selected, multi-seed rerun mandatory. (2) No baselines yet
+(Table~\ref{tab:baselines}): nothing attributable to fuzziness, LAB or
+membership maps. (3) Confounded mechanism comparison
+(Section~\ref{sec:fuzzy}). (4) Modest datasets beside LITHOS
+\citep{chacon2025towards} and DeepCarbonate \citep{li2026dataset}, with
+counts, provenance and leakage audit outstanding
+(Section~\ref{sec:datasets}); no cross-laboratory claim. (5) Encoded-LAB
+lightness weighting, $m=2.0$ untested, no colour normalisation or
+polarization pairing \citep{su2020rock,basso2025petrographic,
+chacon2025towards}; lighting robustness untested and possibly worse than
+raw RGB \citep{back2024rocks,vicory2015appearance}
+(Section~\ref{sec:preproc}). (6) Majority/background prototype dominance
+(Section~\ref{sec:preproc}). (7) Four-trial search holdout double-use
+(Section~\ref{sec:protocol}); corrected statistics in
+Section~\ref{sec:stats}. (8) SHAP associational and background-dependent,
+not causal (Section~\ref{sec:shap-method}). (9) Scaled protocol
+(Table~\ref{tab:provenance}) widens uncertainty throughout.
+
+\FloatBarrier
+\section{Conclusions and future work}
+\label{sec:conclusions}
+
+The scope of the proposed model, if the pending evidence supports it, is
+the classification of mineral and thin-section images from fuzzy colour
+membership maps, with cluster-level attribution of its predictions.
+
+This paper has set out a design for testing whether fuzzy colour
+membership maps in encoded CIELAB coordinates can serve as a CNN's input
+representation and as the vocabulary of its explanations for mineral and
+thin-section classification: five fuzzy mechanisms compared under the
+same CNN architecture and training settings at a selected number of
+clusters, judged by a pre-specified rule across validity indices,
+membership-map quality and downstream performance, on two datasets run
+separately with their own splits, with cluster-level Kernel SHAP
+attribution to named colour prototypes. The design is not yet fully
+reproducible from the text alone---dataset counts and provenance,
+software versions and several audit outputs remain \pending{}---and no
+conclusion about effectiveness, mechanism ranking or interpretability is
+drawn until the experiments, the validation-selected confirmatory rerun,
+the baselines of Table~\ref{tab:baselines} and the faithfulness checks
+are complete. \pending{} The conclusions answering RQ1--RQ3, at the
+strength Table~\ref{tab:falsify} permits, will be stated here. Future
+work includes polarization-paired membership maps, true-LAB clustering,
+class-balanced prototype sampling, larger repeat counts, colour-shift
+perturbation evaluation, and evaluation on public benchmarks under
+acquisition shift in the manner of \citet{piresdelima2020petrographic}.
+
+\FloatBarrier
+\section*{Declarations}
+\textbf{Availability of data and material.} \pending{} Dataset sources,
+licences and access conditions for the VyasAI Thin\_Section\_Dataset and
+\texttt{scidb\_data} to be stated; no data-availability claim is made
+until provenance is verified (Section~\ref{sec:datasets}).
+
+\textbf{Competing interests.} \pending{} To be confirmed by the author.
+
+\textbf{Funding.} \pending{} To be confirmed by the author.
+
+\textbf{Authors' contributions.} \pending{} To be supplied by the author.
+
+\section*{Acknowledgements}
+\pending{} Acknowledgements and dataset credits to be supplied by the
+author.
+
+\FloatBarrier
+\bibliographystyle{agsm}
+\bibliography{references}
+
+\end{document}
