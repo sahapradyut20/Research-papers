@@ -1,0 +1,855 @@
+ALL TABLES USED IN PAPER - values in plain text, with raw LaTeX source
+Generated 2026-12-31
+
+================================================================================
+MAIN PAPER TABLE 1
+Caption: Literature survey: closest prior work, with contributions and
+limitations relative to the present study.
+--------------------------------------------------------------------------------
+table[htbp]
+Literature survey: closest prior work, with contributions and
+limitations relative to the present study.
+tab:survey
+\tabcolsep3pttabular@p0.47p0.47@
+Contributions  |  Limitations
+Pretrained CNNs were fine-tuned by piresdelima2020petrographic
+for petrographic microfacies; error below 5\% was reported in-domain.  |
+Error below 40\% was found on other formations and laboratories; raw
+pixels were used, with no named colour prototypes.
+Pleochroism, interference colour and birefringence were encoded in
+CIELAB with LBP texture by aligholi2015automated; 95--99\% was
+reported on four minerals.  |
+Handcrafted features were used for four classes from one collection;
+memberships were not used as a learned representation.
+Superpixel features spanning RGB, HSV and CIELAB were used by
+maitre2019mineral for mineral grain recognition, ahead of the
+CNN baseline there.  |
+Superpixel descriptors were used rather than per-pixel fuzzy
+memberships; no mechanism or K comparison was made.
+RGB, HSV and CIELAB pixel colours were compared by
+baykan2010mineral for five minerals with a neural network; RGB
+was found best.  |
+Counter-evidence is provided to any assumed LAB advantage, since pixel
+colours were used rather than membership maps or a CNN.
+33 feature schemes were compared by chow2022automatic over 68
+gemstone categories; an RGB histogram with texture was found best.  |
+Counter-evidence is provided to LAB superiority; classical features were
+used, with no deep classifier on membership maps.
+96.61\% was reached by wei2026hybrid on rock types with
+HFANet, a DenseNet--Swin hybrid with handcrafted features.  |
+Rock types were classified rather than minerals; 60.28\% was recorded
+cross-dataset at 49.33 GFLOPs, with patch-level saliency only.
+13 minerals were identified by kim2025automated from
+thin-section, CT and smartphone images with pretrained CNNs; accuracy
+above 95\% was reported.  |
+Each mineral was taken from one specimen, as noted by the authors; raw
+images were used, with no colour-cluster attribution.
+A CNN was trained by dutta2025fusion on a fuzzy local binary
+pattern (FLBP) texture representation for COVID-19 detection (about
+97\% on three datasets), interpreted with layer-wise relevance
+propagation.  |
+A fuzzy texture descriptor was used rather than colour-prototype
+memberships; one construction and spatial relevance maps were used, in
+a medical domain.
+Models above 0.94 accuracy were shown by
+zheng2024explainable, under Grad-CAM, to be reliant on cracks,
+cements and scale bars.  |
+Only spatial attribution was provided, so the wrong-reason failure was
+exposed without a colour-level explanation.
+Some misclassification was shown by back2024rocks to be raised
+from about 6\% to 25--43\% by a lighting change under 5\% in one
+channel.  |
+Every colour-based claim, including the present one, is bounded by that
+sensitivity, and the same failure is found by the audit
+(Section~sec:datasets).
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Literature survey: closest prior work, with contributions and
+limitations relative to the present study.}
+\label{tab:survey}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Contributions & Limitations \\
+\midrule
+Pretrained CNNs were fine-tuned by \citet{piresdelima2020petrographic}
+for petrographic microfacies; error below 5\% was reported in-domain. &
+Error below 40\% was found on other formations and laboratories; raw
+pixels were used, with no named colour prototypes. \\
+Pleochroism, interference colour and birefringence were encoded in
+CIELAB with LBP texture by \citet{aligholi2015automated}; 95--99\% was
+reported on four minerals. &
+Handcrafted features were used for four classes from one collection;
+memberships were not used as a learned representation. \\
+Superpixel features spanning RGB, HSV and CIELAB were used by
+\citet{maitre2019mineral} for mineral grain recognition, ahead of the
+CNN baseline there. &
+Superpixel descriptors were used rather than per-pixel fuzzy
+memberships; no mechanism or $K$ comparison was made. \\
+RGB, HSV and CIELAB pixel colours were compared by
+\citet{baykan2010mineral} for five minerals with a neural network; RGB
+was found best. &
+Counter-evidence is provided to any assumed LAB advantage, since pixel
+colours were used rather than membership maps or a CNN. \\
+33 feature schemes were compared by \citet{chow2022automatic} over 68
+gemstone categories; an RGB histogram with texture was found best. &
+Counter-evidence is provided to LAB superiority; classical features were
+used, with no deep classifier on membership maps. \\
+96.61\% was reached by \citet{wei2026hybrid} on rock types with
+HFANet, a DenseNet--Swin hybrid with handcrafted features. &
+Rock types were classified rather than minerals; 60.28\% was recorded
+cross-dataset at 49.33 GFLOPs, with patch-level saliency only. \\
+13 minerals were identified by \citet{kim2025automated} from
+thin-section, CT and smartphone images with pretrained CNNs; accuracy
+above 95\% was reported. &
+Each mineral was taken from one specimen, as noted by the authors; raw
+images were used, with no colour-cluster attribution. \\
+A CNN was trained by \citet{dutta2025fusion} on a fuzzy local binary
+pattern (FLBP) texture representation for COVID-19 detection (about
+97\% on three datasets), interpreted with layer-wise relevance
+propagation. &
+A fuzzy texture descriptor was used rather than colour-prototype
+memberships; one construction and spatial relevance maps were used, in
+a medical domain. \\
+Models above 0.94 accuracy were shown by
+\citet{zheng2024explainable}, under Grad-CAM, to be reliant on cracks,
+cements and scale bars. &
+Only spatial attribution was provided, so the wrong-reason failure was
+exposed without a colour-level explanation. \\
+Some misclassification was shown by \citet{back2024rocks} to be raised
+from about 6\% to 25--43\% by a lighting change under 5\% in one
+channel. &
+Every colour-based claim, including the present one, is bounded by that
+sensitivity, and the same failure is found by the audit
+(Section~\ref{sec:datasets}). \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 2
+Caption: CNN architecture. $K$ is the number of membership
+channels, $b$ the base filter width (default 16) and $Y$ the
+number of classes. Spatial size is given for an input of side $P$. The full $224\times224$
+membership map is used in testing.
+--------------------------------------------------------------------------------
+table[htbp]
+CNN architecture. K is the number of membership
+channels, b the base filter width (default 16) and Y the
+number of classes. Spatial size is given for an input of side P. The full 224\times224
+membership map is used in testing.
+tab:cnn
+tabular@llll@
+Stage  |  Operation  |  Output channels  |  Spatial size
+Input  |  Membership map  |  K  |  P P
+Block 1  |  2(Conv 33, BN, ReLU), MaxPool 22  |  b  |  P/2
+Block 2  |  2(Conv 33, BN, ReLU), MaxPool 22  |  2b  |  P/4
+Block 3  |  2(Conv 33, BN, ReLU), MaxPool 22  |  4b  |  P/8
+Block 4  |  2(Conv 33, BN, ReLU), MaxPool 22  |  4b  |  P/16
+Head  |  Global average pooling, dropout, dense softmax  |  Y  |  11
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{CNN architecture. $K$ is the number of membership
+channels, $b$ the base filter width (default 16) and $Y$ the
+number of classes. Spatial size is given for an input of side $P$. The full $224\times224$
+membership map is used in testing.}
+\label{tab:cnn}
+{\footnotesize \begin{tabular}{@{}llll@{}}
+\toprule
+Stage & Operation & Output channels & Spatial size \\
+\midrule
+Input & Membership map & $K$ & $P\times P$ \\
+Block 1 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $b$ & $P/2$ \\
+Block 2 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $2b$ & $P/4$ \\
+Block 3 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $4b$ & $P/8$ \\
+Block 4 & $2\times$(Conv $3\times3$, BN, ReLU), MaxPool $2\times2$ & $4b$ & $P/16$ \\
+Head & Global average pooling, dropout, dense softmax & $Y$ & $1\times1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 3
+Caption: The two thin-section datasets. Dataset~1 carries the full report; Dataset~2 appears in Section~\ref{sec:dataset2}.
+--------------------------------------------------------------------------------
+table[htbp]
+The two thin-section datasets. Dataset~1 carries the full report; Dataset~2 appears in Section~sec:dataset2.
+tab:datasets
+\tabcolsep3pttabular@p0.34p0.12p0.26p0.20@
+Dataset  |  Classes  |  Splits  |  Images (train/val/test)
+Dataset~1 (VyasAI Thin\_Section\_Dataset)  |  19  |  Provided train/val/test  |  1,675 / 903 / 985
+Dataset~2 (scidb\_data)  |  8  |  Pre-existing split files (80/20)  |  536 / -- / 135
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{The two thin-section datasets. Dataset~1 carries the full report; Dataset~2 appears in Section~\ref{sec:dataset2}.}
+\label{tab:datasets}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.34\textwidth}p{0.12\textwidth}p{0.26\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Dataset & Classes & Splits & Images (train/val/test) \\
+\midrule
+Dataset~1 (VyasAI Thin\_Section\_Dataset) & 19 & Provided train/val/test & 1,675 / 903 / 985 \\
+Dataset~2 (\texttt{scidb\_data}) & 8 & Pre-existing split files (80/20) & 536 / -- / 135 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 4
+Caption: Dataset~1 selection evidence (one seed, 42, per candidate; greedy $K$ then mechanism; full validation split, $n=903$). The mechanism margin is a tie ($\Delta$macro-F1 $=0.00009$).
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 selection evidence (one seed, 42, per candidate; greedy K then mechanism; full validation split, n=903). The mechanism margin is a tie (\Deltamacro-F1 =0.00009).
+tab:selection
+\tabcolsep3pttabular@p0.38p0.16p0.16p0.14p0.12@
+Candidate  |  Accuracy  |  Balanced acc.  |  Macro-F1  |  Best epoch
+K=10 / 20 / 30 (FCM)  |  0.8815 / 0.8904 / 0.9258  |  0.8751 / 0.8952 / 0.9290  |  0.8574 / 0.8768 / 0.9159  |  25 / 28 / 28
+FCM (K=30)  |  0.9103  |  0.9070  |  0.90126  |  29
+GK-FCM (K=30, reported)  |  0.8870  |  0.9251  |  0.90135  |  28
+KFCM / FLICM / PFCM (K=30)  |  0.8948 / 0.8882 / 0.8859  |  0.9149 / 0.9134 / 0.8950  |  0.8953 / 0.8912 / 0.8688  |  27 / 25 / 30
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 selection evidence (one seed, 42, per candidate; greedy $K$ then mechanism; full validation split, $n=903$). The mechanism margin is a tie ($\Delta$macro-F1 $=0.00009$).}
+\label{tab:selection}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.38\textwidth}p{0.16\textwidth}p{0.16\textwidth}p{0.14\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Candidate & Accuracy & Balanced acc. & Macro-F1 & Best epoch \\
+\midrule
+$K=10$ / $20$ / $30$ (FCM) & 0.8815 / 0.8904 / 0.9258 & 0.8751 / 0.8952 / 0.9290 & 0.8574 / 0.8768 / 0.9159 & 25 / 28 / 28 \\
+FCM ($K=30$) & 0.9103 & 0.9070 & 0.90126 & 29 \\
+GK-FCM ($K=30$, reported) & 0.8870 & 0.9251 & 0.90135 & 28 \\
+KFCM / FLICM / PFCM ($K=30$) & 0.8948 / 0.8882 / 0.8859 & 0.9149 / 0.9134 / 0.8950 & 0.8953 / 0.8912 / 0.8688 & 27 / 25 / 30 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 5
+Caption: Headline Dataset~1 test performance (GK-FCM, $K=30$; 3 seeds, 100\% of training split; mean $\pm$ SD [range]), with ensemble and reference rows. Ensemble bootstrap CIs are over test images (2,000 resamples, seed 42).
+--------------------------------------------------------------------------------
+table[htbp]
+Headline Dataset~1 test performance (GK-FCM, K=30; 3 seeds, 100\% of training split; mean \pm SD [range]), with ensemble and reference rows. Ensemble bootstrap CIs are over test images (2,000 resamples, seed 42).
+tab:final
+\tabcolsep3pttabular@p0.38p0.54@
+Metric  |  Dataset~1 GK-FCM K=30
+Accuracy  |  91.881.47\% [90.46, 93.40]
+Balanced accuracy  |  0.9450.015 [0.930, 0.960]
+Macro precision / recall  |  0.9090.011 / 0.9450.015
+Macro-F1  |  0.91680.0176 [0.8985, 0.9337]
+Ensemble acc. / macro-F1  |  92.89\% / 0.9287
+Ensemble bootstrap 95\% CI  |  [91.27, 94.42]\% / [0.8945, 0.9502]
+Raw RGB (identical protocol)  |  95.091.00\% (n=3)
+Majority / stratified-chance acc.  |  10.15\% / 8.40\%
+Initial test-selected (reference)  |  90.631.77\%; F1 0.90800.0135 (FCM K=20)
+Training time per seed  |  16.2 min (raw RGB 6.8)
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Headline Dataset~1 test performance (GK-FCM, $K=30$; 3 seeds, 100\% of training split; mean $\pm$ SD [range]), with ensemble and reference rows. Ensemble bootstrap CIs are over test images (2,000 resamples, seed 42).}
+\label{tab:final}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.38\textwidth}p{0.54\textwidth}@{}}
+\toprule
+Metric & Dataset~1 GK-FCM $K=30$ \\
+\midrule
+Accuracy & $91.88\pm1.47$\% [90.46, 93.40] \\
+Balanced accuracy & $0.945\pm0.015$ [0.930, 0.960] \\
+Macro precision / recall & $0.909\pm0.011$ / $0.945\pm0.015$ \\
+Macro-F1 & $0.9168\pm0.0176$ [0.8985, 0.9337] \\
+Ensemble acc. / macro-F1 & 92.89\% / 0.9287 \\
+Ensemble bootstrap 95\% CI & [91.27, 94.42]\% / [0.8945, 0.9502] \\
+Raw RGB (identical protocol) & $95.09\pm1.00$\% ($n=3$) \\
+Majority / stratified-chance acc. & 10.15\% / 8.40\% \\
+Initial test-selected (reference) & $90.63\pm1.77$\%; F1 $0.9080\pm0.0135$ (FCM $K=20$) \\
+Training time per seed & $\approx$16.2 min (raw RGB $\approx$6.8) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 6
+Caption: Headline Dataset~1 ensemble per-class results (three seeds, test split).
+--------------------------------------------------------------------------------
+table[htbp]
+Headline Dataset~1 ensemble per-class results (three seeds, test split).
+tab:perclass-results
+\tabcolsep3pttabular@p0.46p0.12p0.12p0.12p0.12@
+Class  |  Support  |  Precision  |  Recall  |  F1
+Andalusite  |  14  |  0.933  |  1.000  |  0.966
+Argillaceous siltstone  |  90  |  0.910  |  0.900  |  0.905
+Bioturbated siltstone  |  100  |  0.920  |  0.920  |  0.920
+Massive calcareous siltstone  |  80  |  0.760  |  0.988  |  0.859
+Massive calcite-cemented siltstone  |  100  |  0.876  |  0.920  |  0.898
+Porous calcareous siltstone  |  85  |  0.947  |  0.635  |  0.761
+actinolite  |  4  |  0.667  |  1.000  |  0.800
+biotite  |  25  |  0.926  |  1.000  |  0.962
+carbonate  |  100  |  1.000  |  1.000  |  1.000
+coal  |  100  |  1.000  |  1.000  |  1.000
+debris rock  |  86  |  1.000  |  0.872  |  0.932
+granite  |  16  |  1.000  |  1.000  |  1.000
+hornblende  |  17  |  1.000  |  1.000  |  1.000
+olivine  |  16  |  1.000  |  0.938  |  0.968
+oolites  |  10  |  0.588  |  1.000  |  0.741
+plagioclase  |  9  |  1.000  |  1.000  |  1.000
+pyroxene  |  20  |  0.952  |  1.000  |  0.976
+sandstone  |  100  |  1.000  |  1.000  |  1.000
+staurolite  |  13  |  1.000  |  0.923  |  0.960
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Headline Dataset~1 ensemble per-class results (three seeds, test split).}
+\label{tab:perclass-results}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.46\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Class & Support & Precision & Recall & F1 \\
+\midrule
+Andalusite & 14 & 0.933 & 1.000 & 0.966 \\
+Argillaceous siltstone & 90 & 0.910 & 0.900 & 0.905 \\
+Bioturbated siltstone & 100 & 0.920 & 0.920 & 0.920 \\
+Massive calcareous siltstone & 80 & 0.760 & 0.988 & 0.859 \\
+Massive calcite-cemented siltstone & 100 & 0.876 & 0.920 & 0.898 \\
+Porous calcareous siltstone & 85 & 0.947 & 0.635 & 0.761 \\
+actinolite & 4 & 0.667 & 1.000 & 0.800 \\
+biotite & 25 & 0.926 & 1.000 & 0.962 \\
+carbonate & 100 & 1.000 & 1.000 & 1.000 \\
+coal & 100 & 1.000 & 1.000 & 1.000 \\
+debris rock & 86 & 1.000 & 0.872 & 0.932 \\
+granite & 16 & 1.000 & 1.000 & 1.000 \\
+hornblende & 17 & 1.000 & 1.000 & 1.000 \\
+olivine & 16 & 1.000 & 0.938 & 0.968 \\
+oolites & 10 & 0.588 & 1.000 & 0.741 \\
+plagioclase & 9 & 1.000 & 1.000 & 1.000 \\
+pyroxene & 20 & 0.952 & 1.000 & 0.976 \\
+sandstone & 100 & 1.000 & 1.000 & 1.000 \\
+staurolite & 13 & 1.000 & 0.923 & 0.960 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 7
+Caption: Dataset~1 baselines. Splits, settings and seeds are shared by
+CNN rows ($n=3$); only the input is changed. A frozen extractor with a
+fitted head is given in the ResNet-18 row; no spatial information is
+used in histogram rows. Mean $\pm$ SD.
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 baselines. Splits, settings and seeds are shared by
+CNN rows (n=3); only the input is changed. A frozen extractor with a
+fitted head is given in the ResNet-18 row; no spatial information is
+used in histogram rows. Mean \pm SD.
+tab:baselines
+\tabcolsep3pttabular@p0.52p0.40@
+Comparator  |  Dataset~1 acc.; macro-F1
+Majority-class baseline  |  10.15\%; 0.0097
+Stratified-chance baseline (expected acc.\ _y p_y^2)  |  8.40\%
+Raw RGB CNN (3 channels)  |  95.091.00\%; 0.95300.0059 (n=3)
+Encoded-LAB 3-channel CNN  |  92.220.83\%; 0.91440.0051 (n=3)
+Hard-assignment maps at selected K  |  91.881.86\%; 0.92820.0134 (n=3)
+FCM membership maps in RGB space (K=30)  |  92.620.75\%; 0.91620.0089 (n=3)
+Frozen ImageNet ResNet-18 + logistic head (not fine-tuned)  |  95.84\%; 0.9708 (validation-selected head)
+RGB histogram + LAB moments, random forest  |  96.950.10\%; 0.97590.0007 (n=3)
+RGB histogram alone, random forest  |  96.580.16\%; 0.97360.0017 (n=3)
+Fuzzy membership maps (headline)  |  91.881.47\%; 0.91680.0176 (n=3, GK-FCM K=30)
+Fuzzy membership maps, initial test-selected (for reference)  |  90.631.77\%; 0.90800.0135 (n=3, FCM K=20; ensemble 91.98\%)
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 baselines. Splits, settings and seeds are shared by
+CNN rows ($n=3$); only the input is changed. A frozen extractor with a
+fitted head is given in the ResNet-18 row; no spatial information is
+used in histogram rows. Mean $\pm$ SD.}
+\label{tab:baselines}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.52\textwidth}p{0.40\textwidth}@{}}
+\toprule
+Comparator & Dataset~1 acc.; macro-F1 \\
+\midrule
+Majority-class baseline & 10.15\%; 0.0097 \\
+Stratified-chance baseline (expected acc.\ $\sum_y p_y^2$) & 8.40\% \\
+Raw RGB CNN (3 channels) & $95.09\pm1.00$\%; $0.9530\pm0.0059$ ($n=3$) \\
+Encoded-LAB 3-channel CNN & $92.22\pm0.83$\%; $0.9144\pm0.0051$ ($n=3$) \\
+Hard-assignment maps at selected $K$ & $91.88\pm1.86$\%; $0.9282\pm0.0134$ ($n=3$) \\
+FCM membership maps in RGB space ($K=30$) & $92.62\pm0.75$\%; $0.9162\pm0.0089$ ($n=3$) \\
+Frozen ImageNet ResNet-18 + logistic head (not fine-tuned) & 95.84\%; 0.9708 (validation-selected head) \\
+RGB histogram + LAB moments, random forest & $96.95\pm0.10$\%; $0.9759\pm0.0007$ ($n=3$) \\
+RGB histogram alone, random forest & $96.58\pm0.16$\%; $0.9736\pm0.0017$ ($n=3$) \\
+Fuzzy membership maps (headline) & $91.88\pm1.47$\%; $0.9168\pm0.0176$ ($n=3$, GK-FCM $K=30$) \\
+Fuzzy membership maps, initial test-selected (for reference) & $90.63\pm1.77$\%; $0.9080\pm0.0135$ ($n=3$, FCM $K=20$; ensemble 91.98\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 8
+Caption: Dataset~1 matched-seed paired comparisons: headline model minus comparator (985 test images; paired bootstrap $B=10{,}000$, seed 42; McNemar exact test).
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 matched-seed paired comparisons: headline model minus comparator (985 test images; paired bootstrap B=10,000, seed 42; McNemar exact test).
+tab:paired
+\tabcolsep3pttabular@p0.05p0.18p0.23p0.23p0.10p0.10@
+Seed  |  Comparator  |  acc.\ (points) [95\% CI]  |  macro-F1 [95\% CI]  |  Discordant  |  McNemar p
+1001  |  Raw RGB  |  -2.74 [-4.26, -1.32]  |  -0.0323 [-0.0556, -0.0104]  |  13 vs 40  |  0.00027
+1001  |  Encoded-LAB 3-ch.  |  +0.51 [-0.91, +1.93]  |  -0.0017 [-0.0250, +0.0211]  |  30 vs 25  |  0.59
+1001  |  Hard assignment  |  +1.93 [+0.51, +3.35]  |  -0.0008 [-0.0307, +0.0347]  |  36 vs 17  |  0.013
+1001  |  RGB-space FCM  |  -1.12 [-2.54, +0.20]  |  -0.0075 [-0.0235, +0.0086]  |  18 vs 29  |  0.14
+1002  |  Raw RGB  |  -5.79 [-7.51, -4.16]  |  -0.0612 [-0.0864, -0.0405]  |  10 vs 67  |  1.710^-11
+1002  |  Encoded-LAB 3-ch.  |  -2.34 [-3.96, -0.71]  |  -0.0154 [-0.0357, +0.0039]  |  25 vs 48  |  0.0095
+1002  |  Hard assignment  |  -1.83 [-3.25, -0.41]  |  -0.0237 [-0.0456, -0.0046]  |  16 vs 34  |  0.015
+1002  |  RGB-space FCM  |  -1.32 [-2.84, +0.10]  |  -0.0094 [-0.0334, +0.0138]  |  21 vs 34  |  0.10
+1003  |  Raw RGB  |  -1.12 [-2.54, +0.20]  |  -0.0152 [-0.0350, +0.0032]  |  18 vs 29  |  0.14
+1003  |  Encoded-LAB 3-ch.  |  +0.81 [-0.61, +2.23]  |  +0.0242 [-0.0038, +0.0544]  |  29 vs 21  |  0.32
+1003  |  Hard assignment  |  -0.10 [-1.22, +1.02]  |  -0.0098 [-0.0280, +0.0067]  |  16 vs 17  |  1.0
+1003  |  RGB-space FCM  |  +0.20 [-0.71, +1.12]  |  +0.0186 [-0.0016, +0.0413]  |  13 vs 11  |  0.84
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 matched-seed paired comparisons: headline model minus comparator (985 test images; paired bootstrap $B=10{,}000$, seed 42; McNemar exact test).}
+\label{tab:paired}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.05\textwidth}p{0.18\textwidth}p{0.23\textwidth}p{0.23\textwidth}p{0.10\textwidth}p{0.10\textwidth}@{}}
+\toprule
+Seed & Comparator & $\Delta$acc.\ (points) [95\% CI] & $\Delta$macro-F1 [95\% CI] & Discordant & McNemar $p$ \\
+\midrule
+1001 & Raw RGB & $-2.74$ [$-4.26$, $-1.32$] & $-0.0323$ [$-0.0556$, $-0.0104$] & 13 vs 40 & 0.00027 \\
+1001 & Encoded-LAB 3-ch. & $+0.51$ [$-0.91$, $+1.93$] & $-0.0017$ [$-0.0250$, $+0.0211$] & 30 vs 25 & 0.59 \\
+1001 & Hard assignment & $+1.93$ [$+0.51$, $+3.35$] & $-0.0008$ [$-0.0307$, $+0.0347$] & 36 vs 17 & 0.013 \\
+1001 & RGB-space FCM & $-1.12$ [$-2.54$, $+0.20$] & $-0.0075$ [$-0.0235$, $+0.0086$] & 18 vs 29 & 0.14 \\
+1002 & Raw RGB & $-5.79$ [$-7.51$, $-4.16$] & $-0.0612$ [$-0.0864$, $-0.0405$] & 10 vs 67 & $1.7\times10^{-11}$ \\
+1002 & Encoded-LAB 3-ch. & $-2.34$ [$-3.96$, $-0.71$] & $-0.0154$ [$-0.0357$, $+0.0039$] & 25 vs 48 & 0.0095 \\
+1002 & Hard assignment & $-1.83$ [$-3.25$, $-0.41$] & $-0.0237$ [$-0.0456$, $-0.0046$] & 16 vs 34 & 0.015 \\
+1002 & RGB-space FCM & $-1.32$ [$-2.84$, $+0.10$] & $-0.0094$ [$-0.0334$, $+0.0138$] & 21 vs 34 & 0.10 \\
+1003 & Raw RGB & $-1.12$ [$-2.54$, $+0.20$] & $-0.0152$ [$-0.0350$, $+0.0032$] & 18 vs 29 & 0.14 \\
+1003 & Encoded-LAB 3-ch. & $+0.81$ [$-0.61$, $+2.23$] & $+0.0242$ [$-0.0038$, $+0.0544$] & 29 vs 21 & 0.32 \\
+1003 & Hard assignment & $-0.10$ [$-1.22$, $+1.02$] & $-0.0098$ [$-0.0280$, $+0.0067$] & 16 vs 17 & 1.0 \\
+1003 & RGB-space FCM & $+0.20$ [$-0.71$, $+1.12$] & $+0.0186$ [$-0.0016$, $+0.0413$] & 13 vs 11 & 0.84 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 9
+Caption: Dataset~2 test-set results (mean $\pm$ SD; $n$ per row).
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~2 test-set results (mean \pm SD; n per row).
+tab:dataset2
+\tabcolsep3pttabular@p0.52p0.40@
+Model  |  Dataset~2 acc.; macro-F1
+Fuzzy membership maps (FLICM, K=10, exploratory)  |  93.582.80\%; 0.95290.0279 (n=3); ensemble 93.33\%, 0.9566
+Raw RGB CNN (3 channels)  |  99.630.52\%; 0.99260.0104 (n=2)
+Hard-assignment maps (K=10)  |  95.191.57\%; 0.96920.0098 (n=2)
+FCM membership maps in RGB space (K=10)  |  99.260.00\%; 0.98530.0000 (n=2)
+Encoded-LAB 3-channel CNN  |  21.48\% and 100\%; 0.0480 and 1.000 (n=2, one collapsed; rerun outstanding)
+Majority / stratified-chance acc.  |  22.22\% / 15.98\%
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~2 test-set results (mean $\pm$ SD; $n$ per row).}
+\label{tab:dataset2}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.52\textwidth}p{0.40\textwidth}@{}}
+\toprule
+Model & Dataset~2 acc.; macro-F1 \\
+\midrule
+Fuzzy membership maps (FLICM, $K=10$, exploratory) & $93.58\pm2.80$\%; $0.9529\pm0.0279$ ($n=3$); ensemble 93.33\%, 0.9566 \\
+Raw RGB CNN (3 channels) & $99.63\pm0.52$\%; $0.9926\pm0.0104$ ($n=2$) \\
+Hard-assignment maps ($K=10$) & $95.19\pm1.57$\%; $0.9692\pm0.0098$ ($n=2$) \\
+FCM membership maps in RGB space ($K=10$) & $99.26\pm0.00$\%; $0.9853\pm0.0000$ ($n=2$) \\
+Encoded-LAB 3-channel CNN & 21.48\% and 100\%; 0.0480 and 1.000 ($n=2$, one collapsed; rerun outstanding) \\
+Majority / stratified-chance acc. & 22.22\% / 15.98\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 10
+Caption: Headline Dataset~1 Kernel SHAP checks (seed-1003 checkpoint; 57 correct, 13 incorrect; 600 coalition samples per image; train-mean background). Deletion AUC: lower is a faster fall; insertion AUC: higher is faster recovery.
+--------------------------------------------------------------------------------
+table[htbp]
+Headline Dataset~1 Kernel SHAP checks (seed-1003 checkpoint; 57 correct, 13 incorrect; 600 coalition samples per image; train-mean background). Deletion AUC: lower is a faster fall; insertion AUC: higher is faster recovery.
+tab:shap-headline
+\tabcolsep3pttabular@p0.44p0.24p0.24@
+Check  |  Correct (n=57)  |  Incorrect (n=13)
+Deletion AUC, descending SHAP  |  0.0518  |  0.0222
+Deletion AUC, random order  |  0.3559  |  0.2224
+Deletion AUC, ascending SHAP  |  0.7186  |  0.6096
+Insertion AUC, descending SHAP  |  0.7476  |  0.6314
+Insertion AUC, random order  |  0.3689  |  0.2650
+Mean P(y); after top 1/3/5 masked  |  0.924; 0.554/0.111/0.069  |  0.664; 0.204/0.066/0.026
+Background sensitivity (uniform vs train-mean)  |  2p0.48mean r=0.813, top-1 agreement 16/19 (n=19 subset)
+Seed stability (sampling seed 42 vs 123)  |  2p0.48mean r=0.924, top-1 agreement 18/19 (n=19 subset)
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Headline Dataset~1 Kernel SHAP checks (seed-1003 checkpoint; 57 correct, 13 incorrect; 600 coalition samples per image; train-mean background). Deletion AUC: lower is a faster fall; insertion AUC: higher is faster recovery.}
+\label{tab:shap-headline}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.44\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Check & Correct ($n=57$) & Incorrect ($n=13$) \\
+\midrule
+Deletion AUC, descending SHAP & 0.0518 & 0.0222 \\
+Deletion AUC, random order & 0.3559 & 0.2224 \\
+Deletion AUC, ascending SHAP & 0.7186 & 0.6096 \\
+Insertion AUC, descending SHAP & 0.7476 & 0.6314 \\
+Insertion AUC, random order & 0.3689 & 0.2650 \\
+Mean $P(\hat{y})$; after top 1/3/5 masked & 0.924; 0.554/0.111/0.069 & 0.664; 0.204/0.066/0.026 \\
+Background sensitivity (uniform vs train-mean) & \multicolumn{2}{p{0.48\textwidth}}{mean $r=0.813$, top-1 agreement 16/19 ($n=19$ subset)} \\
+Seed stability (sampling seed 42 vs 123) & \multicolumn{2}{p{0.48\textwidth}}{mean $r=0.924$, top-1 agreement 18/19 ($n=19$ subset)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+MAIN PAPER TABLE 11
+Caption: Three leading clusters per class by class-mean Kernel SHAP
+(57 correct predictions, three images per class; seed-1003
+checkpoint; train-mean background). Plain colour names describe the
+prototype swatches only. With $n=3$ per class, means and SDs are
+indicative, not population estimates.
+--------------------------------------------------------------------------------
+table[htbp]
+Three leading clusters per class by class-mean Kernel SHAP
+(57 correct predictions, three images per class; seed-1003
+checkpoint; train-mean background). Plain colour names describe the
+prototype swatches only. With n=3 per class, means and SDs are
+indicative, not population estimates.
+tab:shap-top3
+\tabcolsep3pttabular@>p0.23>p0.24>p0.24>p0.24@
+Class  |  Leading cluster  |  Second cluster  |  Third cluster
+Andalusite  |  C21 near-black grey +0.3430.165  |  C18 black +0.2530.197  |  C11 near-black +0.1410.105
+Argillaceous siltstone  |  C20 very dark brown +0.1850.064  |  C13 brown-grey +0.1360.036  |  C7 near-black brown +0.1040.093
+Bioturbated siltstone  |  C13 brown-grey +0.4680.192  |  C0 dark brown-grey +0.1250.062  |  C11 near-black +0.1180.009
+Massive calcareous siltstone  |  C13 brown-grey +0.1000.024  |  C20 very dark brown +0.0960.003  |  C12 off-white grey +0.0780.027
+Massive calcite-cemented siltstone  |  C8 dusty rose-brown +0.2140.037  |  C0 dark brown-grey +0.1140.008  |  C1 mid-light grey +0.1100.006
+Porous calcareous siltstone  |  C8 dusty rose-brown +0.2710.053  |  C25 dusky mauve-brown +0.2210.020  |  C18 black +0.0870.031
+actinolite  |  C12 off-white grey +0.2960.145  |  C18 black +0.2640.127  |  C7 near-black brown +0.0940.006
+biotite  |  C5 olive-grey +0.3740.223  |  C16 dark olive-grey +0.2220.108  |  C21 near-black grey +0.1890.308
+carbonate  |  C12 off-white grey +0.1530.115  |  C1 mid-light grey +0.1130.074  |  C2 light grey +0.1010.043
+coal  |  C4 dark grey +0.2870.439  |  C28 dark-medium grey +0.2470.420  |  C22 charcoal grey +0.2380.475
+debris rock  |  C15 medium grey +0.2280.110  |  C18 black +0.2030.037  |  C17 medium-light grey +0.0870.068
+granite  |  C24 light orange-brown +0.2640.027  |  C10 pale orange +0.2130.013  |  C26 cream white +0.1650.083
+hornblende  |  C18 black +0.1760.016  |  C11 near-black +0.1750.045  |  C29 dark red-brown +0.1290.062
+olivine  |  C2 light grey +0.1160.050  |  C17 medium-light grey +0.1130.011  |  C3 light-medium grey +0.1090.018
+oolites  |  C18 black +0.1570.025  |  C13 brown-grey +0.1550.091  |  C17 medium-light grey +0.1240.090
+plagioclase  |  C21 near-black grey +0.3180.055  |  C11 near-black +0.1140.020  |  C29 dark red-brown +0.0750.019
+pyroxene  |  C0 dark brown-grey +0.1220.028  |  C1 mid-light grey +0.0800.011  |  C5 olive-grey +0.0710.015
+sandstone  |  C1 mid-light grey +0.1180.060  |  C17 medium-light grey +0.1130.074  |  C23 medium grey +0.0930.098
+staurolite  |  C18 black +0.1770.137  |  C19 orange-brown +0.1470.274  |  C21 near-black grey +0.0890.056
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Three leading clusters per class by class-mean Kernel SHAP
+(57 correct predictions, three images per class; seed-1003
+checkpoint; train-mean background). Plain colour names describe the
+prototype swatches only. With $n=3$ per class, means and SDs are
+indicative, not population estimates.}
+\label{tab:shap-top3}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+Class & Leading cluster & Second cluster & Third cluster \\
+\midrule
+Andalusite & C21 near-black grey $+0.343\pm0.165$ & C18 black $+0.253\pm0.197$ & C11 near-black $+0.141\pm0.105$ \\
+Argillaceous siltstone & C20 very dark brown $+0.185\pm0.064$ & C13 brown-grey $+0.136\pm0.036$ & C7 near-black brown $+0.104\pm0.093$ \\
+Bioturbated siltstone & C13 brown-grey $+0.468\pm0.192$ & C0 dark brown-grey $+0.125\pm0.062$ & C11 near-black $+0.118\pm0.009$ \\
+Massive calcareous siltstone & C13 brown-grey $+0.100\pm0.024$ & C20 very dark brown $+0.096\pm0.003$ & C12 off-white grey $+0.078\pm0.027$ \\
+Massive calcite-cemented siltstone & C8 dusty rose-brown $+0.214\pm0.037$ & C0 dark brown-grey $+0.114\pm0.008$ & C1 mid-light grey $+0.110\pm0.006$ \\
+Porous calcareous siltstone & C8 dusty rose-brown $+0.271\pm0.053$ & C25 dusky mauve-brown $+0.221\pm0.020$ & C18 black $+0.087\pm0.031$ \\
+actinolite & C12 off-white grey $+0.296\pm0.145$ & C18 black $+0.264\pm0.127$ & C7 near-black brown $+0.094\pm0.006$ \\
+biotite & C5 olive-grey $+0.374\pm0.223$ & C16 dark olive-grey $+0.222\pm0.108$ & C21 near-black grey $+0.189\pm0.308$ \\
+carbonate & C12 off-white grey $+0.153\pm0.115$ & C1 mid-light grey $+0.113\pm0.074$ & C2 light grey $+0.101\pm0.043$ \\
+coal & C4 dark grey $+0.287\pm0.439$ & C28 dark-medium grey $+0.247\pm0.420$ & C22 charcoal grey $+0.238\pm0.475$ \\
+debris rock & C15 medium grey $+0.228\pm0.110$ & C18 black $+0.203\pm0.037$ & C17 medium-light grey $+0.087\pm0.068$ \\
+granite & C24 light orange-brown $+0.264\pm0.027$ & C10 pale orange $+0.213\pm0.013$ & C26 cream white $+0.165\pm0.083$ \\
+hornblende & C18 black $+0.176\pm0.016$ & C11 near-black $+0.175\pm0.045$ & C29 dark red-brown $+0.129\pm0.062$ \\
+olivine & C2 light grey $+0.116\pm0.050$ & C17 medium-light grey $+0.113\pm0.011$ & C3 light-medium grey $+0.109\pm0.018$ \\
+oolites & C18 black $+0.157\pm0.025$ & C13 brown-grey $+0.155\pm0.091$ & C17 medium-light grey $+0.124\pm0.090$ \\
+plagioclase & C21 near-black grey $+0.318\pm0.055$ & C11 near-black $+0.114\pm0.020$ & C29 dark red-brown $+0.075\pm0.019$ \\
+pyroxene & C0 dark brown-grey $+0.122\pm0.028$ & C1 mid-light grey $+0.080\pm0.011$ & C5 olive-grey $+0.071\pm0.015$ \\
+sandstone & C1 mid-light grey $+0.118\pm0.060$ & C17 medium-light grey $+0.113\pm0.074$ & C23 medium grey $+0.093\pm0.098$ \\
+staurolite & C18 black $+0.177\pm0.137$ & C19 orange-brown $+0.147\pm0.274$ & C21 near-black grey $+0.089\pm0.056$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+SUPPLEMENTARY TABLE 1
+Caption: Dataset~1 protocol provenance: notebook against the scaled protocol used here.
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 protocol provenance: notebook against the scaled protocol used here.
+tab:provenance
+\tabcolsep3pttabular@p0.24p0.68@
+Aspect  |  Notebook  scaled protocol (this paper)
+K and mechanisms  |  K\10,20,30\, five mechanisms; initially test-selected/test-ranked, headline re-selected on validation; 1 run each, seed 42
+Search and explanation  |  12 randomized trials, up to 60 epochs  4 trials, 20 epochs, reduced space; Kernel SHAP, 3 images/class in both
+Cross-validation  |  ``5-fold on validation'' (repartitions validation only; not model CV)  omitted
+Framework / compute  |  Colab GPU, TensorFlow/Keras  CPU only, PyTorch reimplementation
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 protocol provenance: notebook against the scaled protocol used here.}
+\label{tab:provenance}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.24\textwidth}p{0.68\textwidth}@{}}\toprule
+Aspect & Notebook $\rightarrow$ scaled protocol (this paper) \\
+\midrule
+$K$ and mechanisms & $K\in\{10,20,30\}$, five mechanisms; initially test-selected/test-ranked, headline re-selected on validation; 1 run each, seed 42 \\
+Search and explanation & 12 randomized trials, up to 60 epochs $\rightarrow$ 4 trials, 20 epochs, reduced space; Kernel SHAP, $\ge3$ images/class in both \\
+Cross-validation & ``5-fold on validation'' (repartitions validation only; not model CV) $\rightarrow$ omitted \\
+Framework / compute & Colab GPU, TensorFlow/Keras $\rightarrow$ CPU only, PyTorch reimplementation \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+SUPPLEMENTARY TABLE 2
+Caption: Dataset~1 initial pipeline, exploratory and superseded by the selection evidence in the main text: effect of $K$ under FCM (top) and mechanism at the test-selected $K=20$ (bottom), one seed-42 run each on the test split (90\% fitting subset).
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 initial pipeline, exploratory and superseded by the selection evidence in the main text: effect of K under FCM (top) and mechanism at the test-selected K=20 (bottom), one seed-42 run each on the test split (90\% fitting subset).
+tab:kcomp
+\tabcolsep3pttabular@p0.18p0.05p0.13p0.13p0.13p0.13p0.13@
+Dataset  |  K  |  Partition coeff.  |  Accuracy  |  Balanced acc.  |  Macro-F1  |  Best epoch
+Dataset~1 (19)  |  10  |  0.556  |  88.53\%  |  0.908  |  0.868  |  25
+Dataset~1 (19)  |  20  |  0.453  |  91.07\%  |  0.941  |  0.911  |  28
+Dataset~1 (19)  |  30  |  0.396  |  89.85\%  |  0.939  |  0.907  |  28
+tabular
+0.5em
+\tabcolsep3pttabular@p0.16p0.12p0.12p0.12p0.12p0.12p0.12@
+Dataset  |  Mechanism  |  Accuracy  |  Balanced acc.  |  Macro-F1  |  Error rate  |  Fit time (s)
+Dataset~1  |  FCM  |  89.64\%  |  0.928  |  0.906  |  10.36\%  |  5
+Dataset~1  |  KFCM  |  89.85\%  |  0.928  |  0.901  |  10.15\%  |  7
+Dataset~1  |  PFCM  |  88.02\%  |  0.913  |  0.894  |  11.98\%  |  10
+Dataset~1  |  FLICM  |  86.19\%  |  0.898  |  0.872  |  13.81\%  |  7
+Dataset~1  |  GK-FCM  |  86.50\%  |  0.918  |  0.887  |  13.50\%  |  31
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 initial pipeline, exploratory and superseded by the selection evidence in the main text: effect of $K$ under FCM (top) and mechanism at the test-selected $K=20$ (bottom), one seed-42 run each on the test split (90\% fitting subset).}
+\label{tab:kcomp}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.18\textwidth}p{0.05\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.13\textwidth}@{}}
+\toprule
+Dataset & $K$ & Partition coeff. & Accuracy & Balanced acc. & Macro-F1 & Best epoch \\
+\midrule
+Dataset~1 (19) & 10 & 0.556 & 88.53\% & 0.908 & 0.868 & 25 \\
+Dataset~1 (19) & 20 & 0.453 & 91.07\% & 0.941 & 0.911 & 28 \\
+Dataset~1 (19) & 30 & 0.396 & 89.85\% & 0.939 & 0.907 & 28 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.5em}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.16\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Dataset & Mechanism & Accuracy & Balanced acc. & Macro-F1 & Error rate & Fit time (s) \\
+\midrule
+Dataset~1 & FCM & 89.64\% & 0.928 & 0.906 & 10.36\% & 5 \\
+Dataset~1 & KFCM & 89.85\% & 0.928 & 0.901 & 10.15\% & 7 \\
+Dataset~1 & PFCM & 88.02\% & 0.913 & 0.894 & 11.98\% & 10 \\
+Dataset~1 & FLICM & 86.19\% & 0.898 & 0.872 & 13.81\% & 7 \\
+Dataset~1 & GK-FCM & 86.50\% & 0.918 & 0.887 & 13.50\% & 31 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+SUPPLEMENTARY TABLE 3
+Caption: Dataset~1 initial configuration ($K=20$ FCM, test-selected; 50 training images): internal validity (top) and membership-map quality (bottom), retained as exploratory provenance. XB and fuzzy Davies--Bouldin: lower is better; PC: higher is crisper; PE: lower is crisper; AME and PS: lower is better; SCI, BPI and MCU: higher is better. XB, fuzzy DB, PC, PE and MCU are pooled over pixels, so per-image SDs cannot be recovered; AME, SCI, BPI and PS are per-image means. Prototypes were fitted on training pixels; no CNN training fraction is
+applicable.
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 initial configuration (K=20 FCM, test-selected; 50 training images): internal validity (top) and membership-map quality (bottom), retained as exploratory provenance. XB and fuzzy Davies--Bouldin: lower is better; PC: higher is crisper; PE: lower is crisper; AME and PS: lower is better; SCI, BPI and MCU: higher is better. XB, fuzzy DB, PC, PE and MCU are pooled over pixels, so per-image SDs cannot be recovered; AME, SCI, BPI and PS are per-image means. Prototypes were fitted on training pixels; no CNN training fraction is
+applicable.
+tab:validity
+\tabcolsep3pttabular@p0.18p0.14p0.14p0.14p0.14p0.14@
+Dataset  |  Mechanism  |  XB   |  Fuzzy DB   |  PC   |  PE
+Dataset~1  |  FCM  |  0.298  |  1.251  |  0.486  |  1.284
+Dataset~1  |  KFCM  |  0.563  |  1.616  |  0.428  |  1.535
+Dataset~1  |  PFCM  |  508.965  |  12.701  |  0.348  |  1.618
+Dataset~1  |  FLICM  |  2.285  |  3.987  |  0.344  |  1.744
+Dataset~1  |  GK-FCM  |  0.640  |  1.809  |  0.421  |  1.546
+tabular
+0.5em
+\tabcolsep3pttabular@p0.16p0.12p0.12p0.12p0.12p0.12p0.12@
+Dataset  |  Mechanism  |  AME   |  SCI   |  BPI   |  MCU   |  PS
+Dataset~1  |  FCM  |  4.572  |  0.643  |  0.606  |  0.866  |  0.172
+Dataset~1  |  KFCM  |  7.028  |  0.660  |  0.548  |  0.887  |  0.180
+Dataset~1  |  PFCM  |  6.967  |  0.666  |  0.588  |  0.971  |  0.234
+Dataset~1  |  FLICM  |  8.230  |  0.850  |  0.125  |  0.920  |  0.128
+Dataset~1  |  GK-FCM  |  6.126  |  0.719  |  0.578  |  0.852  |  0.133
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 initial configuration ($K=20$ FCM, test-selected; 50 training images): internal validity (top) and membership-map quality (bottom), retained as exploratory provenance. XB and fuzzy Davies--Bouldin: lower is better; PC: higher is crisper; PE: lower is crisper; AME and PS: lower is better; SCI, BPI and MCU: higher is better. XB, fuzzy DB, PC, PE and MCU are pooled over pixels, so per-image SDs cannot be recovered; AME, SCI, BPI and PS are per-image means. Prototypes were fitted on training pixels; no CNN training fraction is
+applicable.}
+\label{tab:validity}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.18\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.14\textwidth}@{}}
+\toprule
+Dataset & Mechanism & XB $\downarrow$ & Fuzzy DB $\downarrow$ & PC $\uparrow$ & PE $\downarrow$ \\
+\midrule
+Dataset~1 & FCM & 0.298 & 1.251 & 0.486 & 1.284 \\
+Dataset~1 & KFCM & 0.563 & 1.616 & 0.428 & 1.535 \\
+Dataset~1 & PFCM & 508.965 & 12.701 & 0.348 & 1.618 \\
+Dataset~1 & FLICM & 2.285 & 3.987 & 0.344 & 1.744 \\
+Dataset~1 & GK-FCM & 0.640 & 1.809 & 0.421 & 1.546 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.5em}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.16\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Dataset & Mechanism & AME $\downarrow$ & SCI $\uparrow$ & BPI $\uparrow$ & MCU $\uparrow$ & PS $\downarrow$ \\
+\midrule
+Dataset~1 & FCM & 4.572 & 0.643 & 0.606 & 0.866 & 0.172 \\
+Dataset~1 & KFCM & 7.028 & 0.660 & 0.548 & 0.887 & 0.180 \\
+Dataset~1 & PFCM & 6.967 & 0.666 & 0.588 & 0.971 & 0.234 \\
+Dataset~1 & FLICM & 8.230 & 0.850 & 0.125 & 0.920 & 0.128 \\
+Dataset~1 & GK-FCM & 6.126 & 0.719 & 0.578 & 0.852 & 0.133 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+SUPPLEMENTARY TABLE 4
+Caption: Dataset~1 per-class counts by split (verified manifest; no failed images).
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 per-class counts by split (verified manifest; no failed images).
+tab:perclass
+\tabcolsep3pttabular@p0.22p0.44p0.10p0.10p0.10@
+Dataset  |  Class (source label)  |  Train  |  Val.  |  Test
+Dataset~1  |  Andalusite  |  60  |  19  |  14
+Dataset~1  |  Argillaceous siltstone  |  100  |  55  |  90
+Dataset~1  |  Bioturbated siltstone  |  100  |  100  |  100
+Dataset~1  |  Massive calcareous siltstone  |  100  |  70  |  80
+Dataset~1  |  Massive calcite-cemented siltstone  |  100  |  100  |  100
+Dataset~1  |  Porous calcareous siltstone  |  100  |  30  |  85
+Dataset~1  |  actinolite  |  24  |  6  |  4
+Dataset~1  |  biotite  |  91  |  24  |  25
+Dataset~1  |  carbonate  |  100  |  100  |  100
+Dataset~1  |  coal  |  100  |  100  |  100
+Dataset~1  |  debris rock  |  100  |  90  |  86
+Dataset~1  |  granite  |  60  |  19  |  16
+Dataset~1  |  hornblende  |  72  |  17  |  17
+Dataset~1  |  olivine  |  100  |  18  |  16
+Dataset~1  |  oolites  |  82  |  11  |  10
+Dataset~1  |  plagioclase  |  90  |  13  |  9
+Dataset~1  |  pyroxene  |  100  |  18  |  20
+Dataset~1  |  sandstone  |  100  |  100  |  100
+Dataset~1  |  staurolite  |  96  |  13  |  13
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 per-class counts by split (verified manifest; no failed images).}
+\label{tab:perclass}
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.22\textwidth}p{0.44\textwidth}p{0.10\textwidth}p{0.10\textwidth}p{0.10\textwidth}@{}}
+\toprule
+Dataset & Class (source label) & Train & Val. & Test \\
+\midrule
+Dataset~1 & Andalusite & 60 & 19 & 14 \\
+Dataset~1 & Argillaceous siltstone & 100 & 55 & 90 \\
+Dataset~1 & Bioturbated siltstone & 100 & 100 & 100 \\
+Dataset~1 & Massive calcareous siltstone & 100 & 70 & 80 \\
+Dataset~1 & Massive calcite-cemented siltstone & 100 & 100 & 100 \\
+Dataset~1 & Porous calcareous siltstone & 100 & 30 & 85 \\
+Dataset~1 & actinolite & 24 & 6 & 4 \\
+Dataset~1 & biotite & 91 & 24 & 25 \\
+Dataset~1 & carbonate & 100 & 100 & 100 \\
+Dataset~1 & coal & 100 & 100 & 100 \\
+Dataset~1 & debris rock & 100 & 90 & 86 \\
+Dataset~1 & granite & 60 & 19 & 16 \\
+Dataset~1 & hornblende & 72 & 17 & 17 \\
+Dataset~1 & olivine & 100 & 18 & 16 \\
+Dataset~1 & oolites & 82 & 11 & 10 \\
+Dataset~1 & plagioclase & 90 & 13 & 9 \\
+Dataset~1 & pyroxene & 100 & 18 & 20 \\
+Dataset~1 & sandstone & 100 & 100 & 100 \\
+Dataset~1 & staurolite & 96 & 13 & 13 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+================================================================================
+SUPPLEMENTARY TABLE 5
+Caption: Dataset~1 Stage 3 randomized search (4 trials; 80\% fitting subset, 20\% holdout as monitor and ranking metric) and the selected configuration.
+--------------------------------------------------------------------------------
+table[htbp]
+Dataset~1 Stage 3 randomized search (4 trials; 80\% fitting subset, 20\% holdout as monitor and ranking metric) and the selected configuration.
+tab:hp
+\tabcolsep3pt tabular@p0.30p0.62@
+|  Dataset~1 (19 classes)
+Search space  |  lr \3,5,10,20\10^-4; dropout
+\0.2,,0.6\; patch \64,96\; weight decay
+\10^-5,10^-4,10^-3\; base width \8,16\; crops/image
+\2,3\; batch \16,32,64\
+Trial 1 (holdout error)  |  lr 0.002, dropout 0.3, patch 96, crops 3, batch 32, base 16, wd 10^-4 (0.0806)
+Trial 2 (holdout error)  |  lr 0.002, dropout 0.2, patch 64, crops 3, batch 16, base 16, wd 10^-3 (0.0985)
+Trial 3 (holdout error)  |  lr 0.002, dropout 0.5, patch 96, crops 2, batch 64, base 16, wd 10^-4 (0.0716)
+Trial 4 (holdout error)  |  lr 0.0003, dropout 0.4, patch 64, crops 3, batch 32, base 16, wd 10^-3 (0.0597)
+Selected configuration  |  Trial 4: lr 0.0003, dropout 0.4, patch 64, crops 3, batch 32, base 16, wd 10^-3
+tabular
+table
+
+--- Raw LaTeX source ---
+\begin{table}[htbp]
+\centering
+\caption{Dataset~1 Stage 3 randomized search (4 trials; 80\% fitting subset, 20\% holdout as monitor and ranking metric) and the selected configuration.}
+\label{tab:hp}
+{\scriptsize\setlength{\tabcolsep}{3pt} \begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
+\toprule
+ & Dataset~1 (19 classes) \\
+\midrule
+Search space & lr $\{3,5,10,20\}\times10^{-4}$; dropout
+$\{0.2,\dots,0.6\}$; patch $\{64,96\}$; weight decay
+$\{10^{-5},10^{-4},10^{-3}\}$; base width $\{8,16\}$; crops/image
+$\{2,3\}$; batch $\{16,32,64\}$ \\
+Trial 1 (holdout error) & lr 0.002, dropout 0.3, patch 96, crops 3, batch 32, base 16, wd $10^{-4}$ (0.0806) \\
+Trial 2 (holdout error) & lr 0.002, dropout 0.2, patch 64, crops 3, batch 16, base 16, wd $10^{-3}$ (0.0985) \\
+Trial 3 (holdout error) & lr 0.002, dropout 0.5, patch 96, crops 2, batch 64, base 16, wd $10^{-4}$ (0.0716) \\
+Trial 4 (holdout error) & lr 0.0003, dropout 0.4, patch 64, crops 3, batch 32, base 16, wd $10^{-3}$ (0.0597) \\
+Selected configuration & Trial 4: lr 0.0003, dropout 0.4, patch 64, crops 3, batch 32, base 16, wd $10^{-3}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
